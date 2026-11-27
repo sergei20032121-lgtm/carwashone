@@ -1,5 +1,6 @@
 """Обмен CRM с рабочим Android-телефоном: очередь SMS и журнал звонков."""
 from datetime import datetime, timedelta, timezone
+import hmac
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -9,15 +10,17 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import require_staff
-from app.models import CommunicationLog, PhoneGatewayCommand, PhoneGatewayDevice, User
+from app.dependencies import require_admin
+from app.models import AuditLog, CommunicationLog, PhoneGatewayCommand, PhoneGatewayDevice, User
+from app.schemas import normalize_phone
+from app.utils import business_today
 
 router = APIRouter(prefix="/phone-gateway", tags=["Телефонный шлюз"])
 
 
 def _device_auth(x_phone_gateway_token: str = Header(default=""), db: Session = Depends(get_db)) -> None:
-    expected = settings.phone_gateway_token
-    if not expected or x_phone_gateway_token != expected:
+    expected = settings.phone_gateway_token or ""
+    if not expected or not hmac.compare_digest(x_phone_gateway_token, expected):
         raise HTTPException(401, "Неверный токен телефонного шлюза")
     row = db.query(PhoneGatewayDevice).first()
     if not row:
@@ -161,26 +164,30 @@ def gateway_health():
 @router.get("/device-status")
 def device_status(
     db: Session = Depends(get_db),
-    _user: User = Depends(require_staff),
+    _user: User = Depends(require_admin),
 ):
     row = db.query(PhoneGatewayDevice).first()
     if not row or not row.last_seen_at:
         return {"device_name": settings.phone_gateway_name, "last_seen_at": None, "online": False}
     online = datetime.utcnow() - row.last_seen_at < timedelta(minutes=DEVICE_ONLINE_THRESHOLD_MINUTES)
-    return {"device_name": row.device_name, "last_seen_at": row.last_seen_at, "online": online}
+    return {
+        "device_name": row.device_name,
+        "last_seen_at": row.last_seen_at.replace(tzinfo=timezone.utc),
+        "online": online,
+    }
 
 
 @router.get("/logs/summary")
 def communication_summary(
     db: Session = Depends(get_db),
-    _user: User = Depends(require_staff),
+    _user: User = Depends(require_admin),
 ):
     pending = db.query(CommunicationLog).filter(
         CommunicationLog.channel == "call",
         CommunicationLog.status.in_(["missed", "rejected"]),
         CommunicationLog.handled_at.is_(None),
     ).count()
-    today = datetime.utcnow().date()
+    today = business_today()
     calls_today = db.query(CommunicationLog).filter(
         CommunicationLog.channel == "call",
         func.date(CommunicationLog.occurred_at) == today.isoformat(),
@@ -192,16 +199,24 @@ def communication_summary(
 def create_message(
     data: MessageCreateIn,
     db: Session = Depends(get_db),
-    _user: User = Depends(require_staff),
+    actor: User = Depends(require_admin),
 ):
     if not settings.phone_gateway_token:
         raise HTTPException(409, "Телефонный шлюз не настроен")
-    digits = "".join(char for char in data.phone if char.isdigit())
-    if len(digits) < 10:
-        raise HTTPException(422, "Проверьте номер телефона")
-    recipient = "+" + digits if data.phone.strip().startswith("+") else digits
+    try:
+        recipient = normalize_phone(data.phone)
+    except ValueError as exc:
+        raise HTTPException(422, "Проверьте номер телефона") from exc
     row = PhoneGatewayCommand(recipient=recipient, message=data.message.strip())
     db.add(row)
+    db.flush()
+    db.add(AuditLog(
+        actor_user_id=actor.id,
+        action="create",
+        entity="phone_gateway_sms",
+        entity_id=row.id,
+        note=f"SMS на …{recipient[-4:]}",
+    ))
     db.commit()
     db.refresh(row)
     return {"id": row.id, "status": row.status, "recipient": row.recipient}
@@ -212,7 +227,7 @@ def set_log_handled(
     log_id: int,
     data: HandledIn,
     db: Session = Depends(get_db),
-    user: User = Depends(require_staff),
+    user: User = Depends(require_admin),
 ):
     row = db.query(CommunicationLog).filter(CommunicationLog.id == log_id).first()
     if not row:
@@ -228,7 +243,7 @@ def set_log_handled(
 def retry_failed_sms(
     log_id: int,
     db: Session = Depends(get_db),
-    _user: User = Depends(require_staff),
+    _user: User = Depends(require_admin),
 ):
     log_row = db.query(CommunicationLog).filter(CommunicationLog.id == log_id).first()
     if not log_row or log_row.channel != "sms" or log_row.status != "failed":
@@ -253,7 +268,7 @@ def communication_logs(
     query: str | None = Query(default=None, max_length=80),
     pending_only: bool = False,
     db: Session = Depends(get_db),
-    _user: User = Depends(require_staff),
+    _user: User = Depends(require_admin),
 ):
     logs_query = db.query(CommunicationLog)
     if channel:

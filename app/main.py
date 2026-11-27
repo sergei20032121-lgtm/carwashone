@@ -8,6 +8,7 @@ from app.config import settings
 from app.database import Base, engine, ensure_compatible_schema
 from app.routers import auth, services, bookings, dry_cleaning, detailing, schedule, reviews, admin, walk_in, vk, client, public_stats, payments, finances, phone_gateway
 
+settings.validate_production_safety()
 Base.metadata.create_all(bind=engine)
 ensure_compatible_schema()
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -17,14 +18,17 @@ app = FastAPI(
     description="REST API автомойки: запись по телефону, химчистка отдельным разделом, "
                 "личный кабинет с бонусами, график сотрудников, интеграция с 2ГИС.",
     version="0.1.0",
+    docs_url="/docs" if settings.test_mode else None,
+    redoc_url="/redoc" if settings.test_mode else None,
+    openapi_url="/openapi.json" if settings.test_mode else None,
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Phone-Gateway-Token"],
 )
 
 app.include_router(auth.router)

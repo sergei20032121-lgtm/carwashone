@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import DryCleaningOrder, Service, ServiceCategory, User, AuditLog, JobAssignment, Employee
 from app.schemas import DryCleaningOrderCreate, DryCleaningOrderOut, DryCleaningOrderUpdate, ServiceOut, EmployeeAssignmentSet
-from app.dependencies import require_staff, require_admin
-from app.excel_utils import export_drycleaning_xlsx, parse_drycleaning_xlsx
+from app.dependencies import require_admin
+from app.excel_utils import MAX_IMPORT_BYTES, export_drycleaning_xlsx, parse_drycleaning_xlsx
 
 router = APIRouter(prefix="/dry-cleaning", tags=["Химчистка"])
 
@@ -44,8 +44,8 @@ def dry_cleaning_services(db: Session = Depends(get_db)):
 @router.get(
     "/orders",
     response_model=List[DryCleaningOrderOut],
-    dependencies=[Depends(require_staff)],
-    summary="Журнал заказов химчистки (админ/сотрудник)",
+    dependencies=[Depends(require_admin)],
+    summary="Журнал заказов химчистки (админ)",
 )
 def list_orders(
     date_from: Optional[date] = None,
@@ -64,9 +64,9 @@ def list_orders(
 @router.post(
     "/orders",
     response_model=DryCleaningOrderOut,
-    summary="Добавить заказ химчистки (админ/сотрудник)",
+    summary="Добавить заказ химчистки (админ)",
 )
-def create_order(data: DryCleaningOrderCreate, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def create_order(data: DryCleaningOrderCreate, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     order = DryCleaningOrder(**data.model_dump())
     db.add(order)
     db.flush()
@@ -79,7 +79,7 @@ def create_order(data: DryCleaningOrderCreate, actor: User = Depends(require_sta
 # ВАЖНО: /orders/export и /orders/import должны быть объявлены ДО /orders/{order_id},
 # иначе FastAPI попытается разобрать "export"/"import" как числовой order_id и упадёт с 422.
 
-@router.get("/orders/export", dependencies=[Depends(require_staff)], summary="Скачать журнал химчистки как .xlsx")
+@router.get("/orders/export", dependencies=[Depends(require_admin)], summary="Скачать журнал химчистки как .xlsx")
 def export_orders(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
@@ -101,7 +101,9 @@ def export_orders(
 
 @router.post("/orders/import", summary="Загрузить строки из .xlsx — понимает и наш формат, и родной Химчистка.xlsx")
 async def import_orders(file: UploadFile = File(...), actor: User = Depends(require_admin), db: Session = Depends(get_db)):
-    content = await file.read()
+    content = await file.read(MAX_IMPORT_BYTES + 1)
+    if len(content) > MAX_IMPORT_BYTES:
+        raise HTTPException(413, "Файл слишком большой (максимум 10 МБ)")
     try:
         rows = parse_drycleaning_xlsx(content)
     except Exception as e:
@@ -120,7 +122,7 @@ async def import_orders(file: UploadFile = File(...), actor: User = Depends(requ
 @router.get(
     "/orders/{order_id}",
     response_model=DryCleaningOrderOut,
-    dependencies=[Depends(require_staff)],
+    dependencies=[Depends(require_admin)],
 )
 def get_order(order_id: int, db: Session = Depends(get_db)):
     order = db.query(DryCleaningOrder).get(order_id)
@@ -130,7 +132,7 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/orders/{order_id}/employees", response_model=DryCleaningOrderOut, summary="Назначить сотрудников на заказ химчистки")
-def assign_employees(order_id: int, data: EmployeeAssignmentSet, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def assign_employees(order_id: int, data: EmployeeAssignmentSet, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     order = db.query(DryCleaningOrder).get(order_id)
     if not order:
         raise HTTPException(404, "Заказ не найден")
@@ -151,7 +153,7 @@ def assign_employees(order_id: int, data: EmployeeAssignmentSet, actor: User = D
 
 
 @router.patch("/orders/{order_id}", response_model=DryCleaningOrderOut, summary="Изменить заказ химчистки")
-def update_order(order_id: int, data: DryCleaningOrderUpdate, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def update_order(order_id: int, data: DryCleaningOrderUpdate, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     order = db.query(DryCleaningOrder).get(order_id)
     if not order:
         raise HTTPException(404, "Заказ не найден")

@@ -6,10 +6,11 @@
 Использует ту же очередь, что и остальной телефонный шлюз (PhoneGatewayCommand),
 поэтому реально отправляется рабочим Android-телефоном, как и все прочие SMS.
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from app.database import SessionLocal
 from app.models import Booking, BookingStatus, PhoneGatewayCommand
+from app.utils import business_now
 
 REMINDER_WINDOW_HOURS = 2
 
@@ -24,7 +25,7 @@ def _recipient(phone: str) -> str:
 def send_due_reminders() -> None:
     db = SessionLocal()
     try:
-        now = datetime.utcnow()
+        now = business_now()
         window_end = now + timedelta(hours=REMINDER_WINDOW_HOURS)
         candidates = (
             db.query(Booking)

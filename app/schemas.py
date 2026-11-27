@@ -7,10 +7,15 @@ from app.models import UserRole, ServiceCategory, BookingStatus, ShiftType
 
 
 def normalize_phone(v: str) -> str:
-    digits = "".join(ch for ch in v if ch.isdigit() or ch == "+")
-    if len(digits.lstrip("+")) < 10:
+    raw = (v or "").strip()
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) < 10 or len(digits) > 15:
         raise ValueError("Некорректный номер телефона")
-    return digits
+    if len(digits) == 10:
+        return "+7" + digits
+    if len(digits) == 11 and digits[0] in ("7", "8"):
+        return "+7" + digits[1:]
+    return "+" + digits
 
 
 # ---------- Auth ----------
@@ -68,6 +73,7 @@ class UserOut(BaseModel):
     role: UserRole
     punch_count: int          # сколько ананасов на текущей карте (0-11)
     total_full_washes: int    # всего полных моек за всё время
+    certificate_balance: float = 0
     birthday: Optional[date] = None
     referral_code: Optional[str] = None
     tenure_label: str = ""
@@ -92,10 +98,14 @@ class ServiceOut(BaseModel):
     price_negotiable: bool = False
     duration_min: Optional[int]
     counts_towards_loyalty: bool
-    payout_pct: float = 0
 
     class Config:
         from_attributes = True
+
+
+class AdminServiceOut(ServiceOut):
+    payout_pct: float = 0
+    sort_order: int = 0
 
 
 class ServiceCreate(BaseModel):
@@ -104,6 +114,7 @@ class ServiceCreate(BaseModel):
     description: Optional[str] = None
     price_from: float
     price_to: Optional[float] = None
+    price_negotiable: bool = False
     duration_min: Optional[int] = None
     sort_order: int = 0
     counts_towards_loyalty: bool = False

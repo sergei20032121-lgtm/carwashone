@@ -15,10 +15,29 @@ function setAuthToken(token, role) {
   if (role) sessionStorage.setItem(ROLE_KEY, role); else sessionStorage.removeItem(ROLE_KEY);
 }
 function clearAuth() { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(ROLE_KEY); }
+async function logoutSession() {
+  try {
+    if (getAuthToken()) await api('/auth/logout', { method: 'POST' });
+  } catch (_) {}
+  clearAuth();
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+function safeMediaUrl(value) {
+  try {
+    const url = new URL(value, window.location.origin);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch (_) { return ''; }
+}
 
 async function api(path, options = {}) {
-  const headers = options.headers || {};
-  headers['Content-Type'] = 'application/json';
+  const headers = { ...(options.headers || {}) };
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
   const token = getAuthToken();
   if (token) headers['Authorization'] = 'Bearer ' + token;
   const res = await fetch(API_BASE + path, { ...options, headers });
@@ -80,110 +99,9 @@ function tactileFeedback(pattern = 10) {
   if (navigator.vibrate) navigator.vibrate(pattern);
 }
 
-// Кастомный курсор-капля (десктоп only)
-function initCustomCursor() {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.body.classList.add('custom-cursor-on');
-  const cursor = document.createElement('div');
-  cursor.className = 'custom-cursor';
-  cursor.innerHTML = '<span class="cursor-scale-wrap"><span class="cursor-drop-shape"><span class="cursor-drop-fill"></span><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5C16.7 8 21 13.1 21 18a9 9 0 1 1-18 0C3 13.1 7.3 8 12 1.5Z"/></svg></span></span>';
-  document.body.appendChild(cursor);
-  const shape = cursor.querySelector('.cursor-drop-shape');
-  let targetX = innerWidth / 2, targetY = innerHeight / 2;
-  let currentX = targetX, currentY = targetY;
-  let lastAngle = 0;
-  let started = false;
-  const updateProgress = () => {
-    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    cursor.style.setProperty('--cursor-progress', `${Math.min(100, Math.max(8, scrollY / max * 100))}%`);
-  };
-  updateProgress();
-  addEventListener('scroll', updateProgress, { passive: true });
-  let wasCta = false;
-  function spawnCursorImpulse(x, y) {
-    const impulse = document.createElement('span');
-    impulse.className = 'cursor-impulse';
-    impulse.style.left = `${x}px`;
-    impulse.style.top = `${y}px`;
-    document.body.appendChild(impulse);
-    setTimeout(() => impulse.remove(), 520);
-  }
-  let lastTrailTime = 0;
-  function spawnCursorTrail(x, y, dx, dy) {
-    const drop = document.createElement('span');
-    drop.className = 'cursor-trail-drop';
-    drop.style.left = `${x}px`;
-    drop.style.top = `${y}px`;
-    drop.style.setProperty('--tx', `${dx * -0.4 + (Math.random() * 8 - 4)}px`);
-    drop.style.setProperty('--ty', `${Math.max(10, dy * -0.3) + Math.random() * 8}px`);
-    document.body.appendChild(drop);
-    setTimeout(() => drop.remove(), 560);
-  }
-  document.addEventListener('mousemove', (e) => {
-    targetX = e.clientX; targetY = e.clientY;
-    if (!started) {
-      currentX = targetX; currentY = targetY; started = true;
-      cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
-    }
-    cursor.classList.add('visible');
-    const cta = e.target.closest('a[href="#booking"], #goalBook, .service-book-btn, .btn-primary, .btn-dark');
-    const card = e.target.closest('.gallery-item, .service-card, .ba-slider');
-    const plain = !cta && !card && e.target.closest('a, button, input, select');
-    cursor.classList.toggle('cursor-cta', !!cta);
-    cursor.classList.toggle('cursor-card', !cta && !!card);
-    cursor.classList.toggle('hover-target', !!(cta || card || plain));
-    if (cta && !wasCta) spawnCursorImpulse(targetX, targetY);
-    wasCta = !!cta;
-  });
-  const animateDrop = () => {
-    const dx = targetX - currentX;
-    const dy = targetY - currentY;
-    currentX += dx * 0.22;
-    currentY += dy * 0.22;
-    const speed = Math.min(20, Math.hypot(dx, dy) * 0.22);
-    if (speed > .4) lastAngle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-    shape.style.setProperty('--drop-angle', `${lastAngle}deg`);
-    shape.style.setProperty('--drop-stretch', String(1 + speed * .02));
-    shape.style.setProperty('--drop-squash', String(1 - Math.min(.16, speed * .011)));
-    cursor.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
-    const now = performance.now();
-    if (speed > 7 && now - lastTrailTime > 65) {
-      lastTrailTime = now;
-      spawnCursorTrail(currentX, currentY, dx, dy);
-    }
-    requestAnimationFrame(animateDrop);
-  };
-  requestAnimationFrame(animateDrop);
-  document.addEventListener('mousedown', () => cursor.classList.add('pressed'));
-  document.addEventListener('mouseup', () => cursor.classList.remove('pressed'));
-  document.addEventListener('mouseleave', () => cursor.classList.remove('visible'));
-}
-
-// Водяной отклик только по клику: не оставляет постоянный след за курсором
-function initSoapTrail() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.addEventListener('click', (e) => {
-    const ripple = document.createElement('span');
-    ripple.className = 'water-click-ripple';
-    ripple.style.left = `${e.clientX}px`;
-    ripple.style.top = `${e.clientY}px`;
-    document.body.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 650);
-    for (let index = 0; index < 3; index += 1) {
-      const spark = document.createElement('span');
-      const angle = (-135 + index * 135 + Math.random() * 24) * Math.PI / 180;
-      const distance = 17 + Math.random() * 13;
-      spark.className = 'water-click-spark';
-      spark.style.left = `${e.clientX}px`;
-      spark.style.top = `${e.clientY}px`;
-      spark.style.setProperty('--spark-x', `${Math.cos(angle) * distance}px`);
-      spark.style.setProperty('--spark-y', `${Math.sin(angle) * distance}px`);
-      document.body.appendChild(spark);
-      setTimeout(() => spark.remove(), 520);
-    }
-  });
-}
+// Навязчивый курсор-капля и DOM-брызги отключены для чистой работы с интерфейсом
+function initCustomCursor() {}
+function initSoapTrail() {}
 
 // Магнитные кнопки — притягиваются к курсору в пределах своей области
 function initMagneticButtons(selector = '.btn-magnetic') {

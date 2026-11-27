@@ -1,3 +1,4 @@
+import hmac
 import secrets
 from datetime import datetime
 from typing import List
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import VkSettings, VkPost, CommunicationLog, User
 from app.schemas import VkSettingsOut, VkSettingsUpdate, VkPostOut, VkMessageSendIn, VkMessageOut
-from app.dependencies import require_admin, require_staff
+from app.dependencies import require_admin
 from app.config import settings
 
 router = APIRouter(prefix="/vk", tags=["Новости ВК"])
@@ -35,7 +36,7 @@ def _resolve_vk_name(db: Session, token: str, vk_user_id: int) -> str:
     if not token:
         return ""
     try:
-        resp = httpx.get(VK_USERS_GET_URL, params={
+        resp = httpx.post(VK_USERS_GET_URL, data={
             "user_ids": vk_user_id, "access_token": token, "v": VK_API_VERSION,
         }, timeout=10)
         data = resp.json()
@@ -110,9 +111,9 @@ def sync_posts(db: Session = Depends(get_db)):
         )
 
     try:
-        resp = httpx.get(
+        resp = httpx.post(
             VK_API_URL,
-            params={
+            data={
                 "domain": row.group_domain,
                 "count": 20,
                 "filter": "owner",
@@ -174,7 +175,12 @@ def sync_posts(db: Session = Depends(get_db)):
 
 @router.post("/callback", include_in_schema=False)
 async def vk_callback(request: Request, db: Session = Depends(get_db)):
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except ValueError as exc:
+        raise HTTPException(400, "Некорректный JSON") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(400, "Ожидался JSON-объект")
     row = _get_or_create_settings(db)
 
     event_type = payload.get("type")
@@ -182,7 +188,8 @@ async def vk_callback(request: Request, db: Session = Depends(get_db)):
     if event_type == "confirmation":
         return PlainTextResponse(row.callback_confirmation or "")
 
-    if row.callback_secret and payload.get("secret") != row.callback_secret:
+    incoming_secret = str(payload.get("secret") or "")
+    if row.callback_secret and not hmac.compare_digest(incoming_secret, row.callback_secret):
         raise HTTPException(403, "Неверный secret")
 
     if event_type == "message_new":
@@ -206,7 +213,7 @@ async def vk_callback(request: Request, db: Session = Depends(get_db)):
     return PlainTextResponse("ok")
 
 
-@router.get("/messages", response_model=List[VkMessageOut], dependencies=[Depends(require_staff)], summary="Журнал сообщений ВК")
+@router.get("/messages", response_model=List[VkMessageOut], dependencies=[Depends(require_admin)], summary="Журнал сообщений ВК")
 def list_vk_messages(db: Session = Depends(get_db)):
     rows = (
         db.query(CommunicationLog)
@@ -229,16 +236,16 @@ def list_vk_messages(db: Session = Depends(get_db)):
     return result
 
 
-@router.post("/messages/send", status_code=201, dependencies=[Depends(require_staff)], summary="Отправить сообщение клиенту ВК")
+@router.post("/messages/send", status_code=201, dependencies=[Depends(require_admin)], summary="Отправить сообщение клиенту ВК")
 def send_vk_message(data: VkMessageSendIn, db: Session = Depends(get_db)):
     row = _get_or_create_settings(db)
     if not row.messages_access_token:
         raise HTTPException(409, "Токен для сообщений ВК не настроен (нужно отдельное право «Сообщения сообщества»)")
 
     try:
-        resp = httpx.get(
+        resp = httpx.post(
             VK_MESSAGES_SEND_URL,
-            params={
+            data={
                 "user_id": data.vk_user_id,
                 "message": data.text,
                 "random_id": secrets.randbelow(2 ** 31),

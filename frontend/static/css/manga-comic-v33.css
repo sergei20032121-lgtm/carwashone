@@ -1,0 +1,1458 @@
+/* ==========================================================================
+   CarWashOne — Manga / Anime Detailing Atelier (v33)
+   Цельный интерактивный авто-комикс (Initial D / MF Ghost / Wangan Midnight):
+   тёплая манга-бумага, тушевые рамки суми, полутона, облачка диалогов
+   и живые SFX-акценты на всех главах главной страницы.
+   ========================================================================== */
+
+:root {
+  --mg-paper: #f5f1e6;
+  --mg-paper-2: #eae3d2;
+  --mg-card: #fffdf8;
+  --mg-ink: #111317;
+  --mg-muted: #585449;
+  --mg-teal: #0e8a94;
+  --mg-cyan: #3be8df;
+  --mg-red: #e03b2d;
+  --mg-yellow: #f6c945;
+  --mg-border: 2.5px solid #111317;
+  --mg-shadow: 5px 5px 0 #111317;
+  --mg-shadow-lg: 7px 7px 0 #111317;
+}
+
+body.manga-mode {
+  background-color: var(--mg-paper);
+  color: var(--mg-ink);
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body.manga-mode h1,
+body.manga-mode h2,
+body.manga-mode .care-result h3,
+body.manga-mode .diag-stage-head h3,
+body.manga-mode .diag-recipe h3,
+body.manga-mode .ritual-copy h2 em,
+body.manga-mode .ritual-stage h3,
+body.manga-mode .finale-copy h2,
+body.manga-mode .finale-copy h2 em {
+  font-family: 'Unbounded', 'Dela Gothic One', 'Oswald', sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Навигация в стиле обложки манга-тома ---------- */
+body.manga-mode .nav {
+  background: rgba(245, 241, 230, 0.95);
+  border-bottom: 2.5px solid var(--mg-ink);
+  backdrop-filter: blur(12px);
+}
+body.manga-mode .brand img {
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  border-radius: 8px;
+}
+body.manga-mode .brand b {
+  color: var(--mg-ink);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+body.manga-mode .brand small {
+  color: var(--mg-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+body.manga-mode .navlinks a {
+  color: var(--mg-ink);
+  font-weight: 700;
+  padding: 5px 2px;
+  border-bottom: 2px solid transparent;
+}
+body.manga-mode .navlinks a:hover {
+  color: var(--mg-red);
+  border-bottom-color: var(--mg-red);
+}
+body.manga-mode .nav > .wrap > .btn-primary {
+  background: var(--mg-red);
+  color: #fff;
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode .nav > .wrap > .btn-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--mg-ink);
+}
+body.manga-mode .nav-mobile-cabinet {
+  border: 2px solid var(--mg-ink);
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-ink);
+}
+
+/* ---------- Шторка открытия эпизода (Anime Episode Slate) ---------- */
+body.manga-mode .atelier-door-left {
+  background:
+    radial-gradient(rgba(59, 232, 223, 0.08) 1px, transparent 1px) 0 0 / 12px 12px,
+    #111317;
+  border-right: 3px solid var(--mg-cyan);
+}
+body.manga-mode .atelier-door-right {
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.1) 1.2px, transparent 1.2px) 0 0 / 12px 12px,
+    var(--mg-paper);
+  border-left: 3px solid var(--mg-ink);
+}
+body.manga-mode .atelier-curtain-mark {
+  background: var(--mg-card);
+  border: 3px solid var(--mg-ink);
+  box-shadow: 8px 8px 0 var(--mg-ink);
+  padding: 20px 28px;
+  border-radius: 8px;
+  max-width: min(92vw, 440px);
+  text-align: center;
+}
+body.manga-mode .atelier-curtain-seal {
+  border: 2.5px solid var(--mg-ink);
+  background: var(--mg-red);
+  box-shadow: 4px 4px 0 var(--mg-ink);
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+body.manga-mode .atelier-curtain-kana {
+  color: var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.atelier-curtain-ep {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mg-red);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Вертикальный рельс глав ---------- */
+body.manga-mode .jp-chapter-rail {
+  background: rgba(255, 253, 248, 0.92);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 4px 4px 0 var(--mg-ink);
+}
+body.manga-mode .jp-chapter-rail a {
+  color: var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode .jp-chapter-rail a:hover {
+  background: var(--mg-paper-2);
+  color: var(--mg-red);
+}
+body.manga-mode .jp-chapter-rail a.active {
+  background: var(--mg-red);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--mg-ink);
+}
+
+/* ---------- Полоса прогресса сверху ---------- */
+body.manga-mode .jp-scroll-bar {
+  height: 3.5px;
+  background: linear-gradient(90deg, var(--mg-cyan) 0%, var(--mg-yellow) 50%, var(--mg-red) 100%);
+}
+
+/* ---------- HERO: Ключевой манга-сплэш Mark II + живое облачко ---------- */
+body.manga-mode .hero {
+  background: #0b0e13 !important;
+  border-bottom: 3px solid var(--mg-ink);
+}
+body.manga-mode .hero::before {
+  background-image:
+    linear-gradient(90deg, rgba(11, 14, 19, 0.95) 0%, rgba(11, 14, 19, 0.84) 36%, rgba(11, 14, 19, 0.24) 68%, rgba(11, 14, 19, 0.08) 100%),
+    linear-gradient(0deg, rgba(11, 14, 19, 0.94) 0%, transparent 45%),
+    url("../img/manga/manga-hero-splash.jpg") !important;
+  background-position: 62% center !important;
+  background-size: cover !important;
+}
+body.manga-mode .hero h1 {
+  font-size: clamp(36px, 4.7vw, 62px);
+  line-height: 1.02;
+  text-shadow: 4px 4px 0 #090b10;
+}
+body.manga-mode .hero h1 em {
+  color: var(--mg-cyan);
+  text-shadow: 3px 3px 0 #090b10, 0 0 24px rgba(59, 232, 223, 0.28);
+}
+body.manga-mode .hero .eyebrow::before {
+  display: none;
+}
+body.manga-mode .jp-hanko-seal {
+  border: 2px solid #fff;
+  border-radius: 5px;
+  background: var(--mg-red);
+  box-shadow: 3px 3px 0 #090b10;
+  transform: rotate(-3deg);
+}
+
+.hero-sfx {
+  position: absolute;
+  right: 34px;
+  top: 26px;
+  z-index: 3;
+  font-family: 'Dela Gothic One', 'Unbounded', sans-serif;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--mg-yellow);
+  -webkit-text-stroke: 1.5px var(--mg-ink);
+  text-shadow: 4px 4px 0 var(--mg-ink);
+  transform: rotate(7deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.manga-hero-bubble {
+  position: relative;
+  max-width: 530px;
+  margin: 0 0 22px;
+  padding: 13px 16px 14px;
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 12px 12px 12px 3px;
+  box-shadow: 5px 5px 0 var(--mg-ink);
+}
+.manga-hero-bubble::after {
+  content: "";
+  position: absolute;
+  right: -13px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--mg-card);
+  border-top: 2.5px solid var(--mg-ink);
+  border-right: 2.5px solid var(--mg-ink);
+  transform: rotate(45deg);
+}
+.manga-hero-bubble .bubble-tag {
+  display: inline-block;
+  margin-bottom: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--mg-yellow);
+  border: 1.5px solid var(--mg-ink);
+  color: var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.manga-hero-bubble p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--mg-ink);
+}
+
+body.manga-mode .hero-cta .btn-primary {
+  background: var(--mg-red);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #05070a;
+}
+body.manga-mode .hero-cta .btn-ghost {
+  background: rgba(255, 253, 248, 0.1);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+}
+body.manga-mode .weather-hud {
+  background: rgba(15, 20, 27, 0.88);
+  border: 2px solid rgba(59, 232, 223, 0.48);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.65);
+}
+body.manga-mode .gis-card {
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+body.manga-mode .book-widget {
+  border: 2.5px solid var(--mg-cyan);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 #040608, 0 28px 60px rgba(0, 0, 0, 0.72);
+}
+
+@media (max-width: 980px) {
+  body.manga-mode .hero::before {
+    background-image:
+      linear-gradient(180deg, rgba(11, 14, 19, 0.04) 0%, rgba(11, 14, 19, 0.42) 33%, #0b0e13 55%),
+      url("../img/manga/manga-hero-splash.jpg") !important;
+    background-position: 76% 0 !important;
+    background-size: auto 320px !important;
+    background-color: #0b0e13 !important;
+  }
+  .hero-sfx {
+    right: 16px;
+    top: 14px;
+  }
+  .manga-hero-bubble::after {
+    display: none;
+  }
+}
+
+/* ---------- Разделители глав комикса ---------- */
+body.manga-mode .jp-divider {
+  background:
+    radial-gradient(rgba(59, 232, 223, 0.08) 1px, transparent 1px) 0 0 / 10px 10px,
+    #111317;
+  color: var(--mg-cyan);
+  border-top: 2.5px solid var(--mg-ink);
+  border-bottom: 2.5px solid var(--mg-ink);
+  padding: 16px 5vw;
+}
+body.manga-mode .jp-divider.on-light {
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.08) 1px, transparent 1px) 0 0 / 10px 10px,
+    var(--mg-paper-2);
+  color: var(--mg-ink);
+  border-top: 2.5px solid var(--mg-ink);
+  border-bottom: 2.5px solid var(--mg-ink);
+}
+body.manga-mode .jp-divider-kanji {
+  padding: 5px 11px;
+  border-radius: 4px;
+  background: var(--mg-red);
+  color: #fff;
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+body.manga-mode .jp-divider-line {
+  height: 2px;
+  opacity: 0.35;
+}
+body.manga-mode .jp-divider-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+/* ---------- ГЛАВА 01: #pick — «Тапни, где болит» на манга-бумаге ---------- */
+body.manga-mode .care-picker {
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.055) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--mg-paper) !important;
+  color: var(--mg-ink);
+  padding-top: 44px;
+  padding-bottom: 68px;
+}
+body.manga-mode .pick-mode-bar .kicker {
+  color: var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode .pick-mode-bar .kicker::before {
+  background: var(--mg-red);
+}
+body.manga-mode .pick-mode-tabs {
+  background: var(--mg-card);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--mg-ink);
+  padding: 4px;
+}
+body.manga-mode .pick-mode-tabs button {
+  color: var(--mg-ink);
+  border-radius: 6px;
+}
+body.manga-mode .pick-mode-tabs button.active {
+  background: var(--mg-red);
+  color: #fff;
+}
+
+body.manga-mode .diag-shell {
+  align-items: start !important;
+  gap: 24px;
+}
+body.manga-mode .diag-stage {
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 14px;
+  box-shadow: var(--mg-shadow-lg);
+  padding: 20px;
+  justify-content: flex-start !important;
+  gap: 14px;
+}
+body.manga-mode .diag-stage-head h3 {
+  color: var(--mg-ink);
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+body.manga-mode .diag-view-tabs button {
+  border: 2px solid var(--mg-ink);
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--mg-ink);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+body.manga-mode .diag-view-tabs button.active {
+  background: var(--mg-teal);
+  border-color: var(--mg-ink);
+  color: #fff;
+}
+
+/* Реплика мастера бокса над автомобилем */
+.manga-master-bubble {
+  position: relative;
+  padding: 11px 14px;
+  background: #fff9e2;
+  border: 2px solid var(--mg-ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.manga-master-bubble::after {
+  content: "";
+  position: absolute;
+  left: 34px;
+  bottom: -9px;
+  width: 12px;
+  height: 12px;
+  background: #fff9e2;
+  border-right: 2px solid var(--mg-ink);
+  border-bottom: 2px solid var(--mg-ink);
+  transform: rotate(45deg);
+}
+.manga-master-bubble .bubble-speaker {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--mg-ink);
+  color: var(--mg-yellow);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.manga-master-bubble p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mg-ink);
+  flex: 1 1 240px;
+}
+
+/* Комикс-фрейм с живым Mark II */
+body.manga-mode .diag-blueprint {
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 10px;
+  background: var(--mg-paper);
+  box-shadow: 4px 4px 0 rgba(17, 19, 23, 0.18);
+}
+body.manga-mode .diag-blueprint.is-flipping {
+  animation: mangaFlip 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes mangaFlip {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    filter: contrast(1.15);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: contrast(1);
+  }
+}
+.diag-manga-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Номерные неперекрывающиеся точки на авто */
+body.manga-mode .diag-pin {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  z-index: 4;
+}
+body.manga-mode .diag-pin::before {
+  display: none;
+}
+body.manga-mode .diag-pin:hover,
+body.manga-mode .diag-pin:focus-visible {
+  z-index: 12;
+  outline: none;
+}
+.diag-pin-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(17, 19, 23, 0.9);
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), 0 0 0 2px var(--mg-ink);
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.16s ease, background-color 0.18s ease;
+}
+body.manga-mode .diag-pin:hover .diag-pin-num {
+  transform: scale(1.12);
+}
+body.manga-mode .diag-pin.active .diag-pin-num {
+  background: var(--mg-red);
+  color: #fff;
+  transform: scale(1.14);
+  box-shadow: 0 0 0 4px rgba(224, 59, 45, 0.35), 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+.diag-pin-tip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: var(--mg-ink);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+body.manga-mode .diag-pin[data-align="right"] .diag-pin-tip {
+  left: auto;
+  right: -4px;
+  transform: translateY(4px);
+}
+body.manga-mode .diag-pin:hover .diag-pin-tip,
+body.manga-mode .diag-pin:focus-visible .diag-pin-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+body.manga-mode .diag-pin[data-align="right"]:hover .diag-pin-tip,
+body.manga-mode .diag-pin[data-align="right"]:focus-visible .diag-pin-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Всегда видимые чипы зон прямо под кадром Mark II */
+body.manga-mode .diag-pin-list-mobile {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+body.manga-mode .diag-pin-list-mobile button {
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--mg-ink);
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease;
+}
+body.manga-mode .diag-pin-list-mobile button:hover {
+  transform: translate(-1px, -1px);
+}
+body.manga-mode .diag-pin-list-mobile button.active {
+  background: var(--mg-red);
+  color: #fff;
+}
+.diag-chip-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mg-ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+body.manga-mode .diag-pin-list-mobile button.active .diag-chip-num {
+  background: #fff;
+  color: var(--mg-red);
+}
+
+/* Правая панель рецепта и калькулятор */
+body.manga-mode .diag-recipe,
+body.manga-mode .care-picker-inner,
+body.manga-mode .care-result {
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 14px;
+  box-shadow: var(--mg-shadow-lg);
+}
+body.manga-mode .diag-recipe small,
+body.manga-mode .care-result small {
+  color: var(--mg-teal);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+}
+body.manga-mode .diag-recipe h3,
+body.manga-mode .care-picker-copy h2,
+body.manga-mode .care-result h3,
+body.manga-mode .care-result b {
+  color: var(--mg-ink);
+}
+body.manga-mode .care-picker-copy p,
+body.manga-mode .care-result p {
+  color: var(--mg-muted);
+}
+body.manga-mode .diag-vehicle-row button,
+body.manga-mode .vehicle-buttons button,
+body.manga-mode .goal-buttons button,
+body.manga-mode .priority-buttons button {
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  border: 2px solid var(--mg-ink);
+  border-radius: 8px;
+  font-weight: 700;
+}
+body.manga-mode .diag-vehicle-row button.active,
+body.manga-mode .vehicle-buttons button.active,
+body.manga-mode .goal-buttons button.active,
+body.manga-mode .priority-buttons button.active {
+  background: var(--mg-teal);
+  color: #fff;
+  border-color: var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+}
+body.manga-mode .diag-chip {
+  background: rgba(224, 59, 45, 0.14);
+  border: 1.5px solid var(--mg-ink);
+  color: var(--mg-ink);
+  border-radius: 6px;
+}
+body.manga-mode .diag-matched-list li {
+  background: var(--mg-paper);
+  border: 2px solid var(--mg-ink);
+  color: var(--mg-ink);
+  border-radius: 8px;
+}
+body.manga-mode .diag-matched-list li span {
+  color: var(--mg-teal);
+  font-family: 'JetBrains Mono', monospace;
+}
+body.manga-mode .diag-price-row {
+  border-top: 2px dashed rgba(17, 19, 23, 0.25);
+}
+body.manga-mode .diag-price-row b {
+  color: var(--mg-ink) !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 800;
+}
+body.manga-mode .diag-loyalty-pill {
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  border: 2px solid var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode #diagBookBtn,
+body.manga-mode #goalBook {
+  background: var(--mg-red);
+  color: #fff;
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode #diagBookBtn:hover,
+body.manga-mode #goalBook:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--mg-ink);
+}
+
+@media (max-width: 560px) {
+  body.manga-mode .diag-pin-list-mobile {
+    grid-template-columns: 1fr;
+  }
+  .diag-pin-num {
+    width: 28px;
+    height: 28px;
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- ГЛАВА 02: Галерея и слайдеры До/После в манга-раскадровке ---------- */
+body.manga-mode #gallery {
+  background: var(--mg-card);
+}
+body.manga-mode #ba-compare {
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.06) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--mg-paper-2) !important;
+}
+body.manga-mode .works-group-label span {
+  background: var(--mg-ink);
+  color: var(--mg-yellow);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-red);
+}
+body.manga-mode .work-card,
+body.manga-mode .ba-slider {
+  border: 2.5px solid var(--mg-ink) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--mg-shadow) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+body.manga-mode .work-card:hover,
+body.manga-mode .ba-slider:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--mg-shadow-lg) !important;
+}
+body.manga-mode .ba-tag {
+  border: 2px solid var(--mg-ink);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+body.manga-mode .ba-tag-left {
+  background: var(--mg-ink);
+  color: #fff;
+}
+body.manga-mode .ba-tag-right {
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+}
+body.manga-mode .ba-handle span {
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  font-weight: 800;
+}
+
+/* ---------- ГЛАВА 03: Прайс мойки + контрастный ночной разворот химчистки ---------- */
+body.manga-mode #services {
+  background: var(--mg-paper) !important;
+}
+body.manga-mode .catalog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 0 !important;
+  margin-bottom: 28px !important;
+}
+body.manga-mode .catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body.manga-mode .catalog-vehicle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+body.manga-mode .catalog-search {
+  height: auto !important;
+  border-bottom: 0 !important;
+  min-width: 240px;
+}
+body.manga-mode .catalog-tabs button,
+body.manga-mode .catalog-vehicle-bar button {
+  border: 2px solid var(--mg-ink);
+  border-radius: 8px;
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  padding: 9px 13px;
+}
+body.manga-mode .catalog-search input {
+  height: 42px;
+  padding: 0 14px !important;
+  border: 2px solid var(--mg-ink) !important;
+  border-radius: 8px;
+  background: var(--mg-card) !important;
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  color: var(--mg-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+body.manga-mode .services-grid {
+  gap: 18px;
+  border: 0 !important;
+}
+body.manga-mode .catalog-tabs button.active,
+body.manga-mode .catalog-vehicle-bar button.active {
+  background: var(--mg-red);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--mg-ink);
+}
+body.manga-mode #services .service-card {
+  background: var(--mg-card);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 12px;
+  box-shadow: var(--mg-shadow);
+}
+body.manga-mode #services .service-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: var(--mg-shadow-lg);
+}
+body.manga-mode .service-icon {
+  border: 2px solid var(--mg-ink);
+  background: var(--mg-paper);
+}
+body.manga-mode .loyalty-mark {
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-ink);
+  font-weight: 800;
+}
+body.manga-mode .service-book-btn {
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  font-weight: 800;
+  padding: 6px 11px;
+}
+body.manga-mode .service-book-btn:hover {
+  background: var(--mg-red);
+  color: #fff;
+}
+
+/* Драматический чёрный разворот манги для Химчистки и Детейлинга */
+body.manga-mode .dry-section {
+  background:
+    radial-gradient(rgba(59, 232, 223, 0.055) 1px, transparent 1px) 0 0 / 14px 14px,
+    #111317;
+  border-top: 2.5px solid var(--mg-ink);
+}
+body.manga-mode .dry-section .service-card {
+  background: #171c23;
+  border: 2px solid rgba(59, 232, 223, 0.42);
+  box-shadow: 5px 5px 0 #050709;
+}
+body.manga-mode .dry-section .service-book-btn {
+  background: var(--mg-cyan);
+  color: var(--mg-ink);
+  border-color: var(--mg-ink);
+}
+body.manga-mode .dry-section .gallery-item {
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 4px 4px 0 #050709;
+  border-radius: 10px;
+}
+
+/* ---------- ГЛАВА 04: «Ритуал ухода» — аниме-панель с пеной и криком SFX ---------- */
+body.manga-mode .ritual-v2 {
+  background: var(--mg-paper);
+}
+body.manga-mode .ritual-copy {
+  background: var(--mg-paper);
+}
+body.manga-mode .ritual-copy h2 {
+  color: var(--mg-ink) !important;
+  font-size: clamp(30px, 3.3vw, 48px) !important;
+  line-height: 1.04 !important;
+}
+body.manga-mode .ritual-copy h2 em {
+  color: var(--mg-red) !important;
+  font-size: inherit !important;
+}
+body.manga-mode .ritual-copy > p {
+  color: var(--mg-muted) !important;
+}
+body.manga-mode .ritual-visual .ritual-stage {
+  left: 5.5% !important;
+  right: 5.5% !important;
+  bottom: 5.5% !important;
+  padding: 18px 20px;
+  background: rgba(11, 14, 19, 0.84);
+  border: 2px solid rgba(59, 232, 223, 0.5);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 #05070a;
+  backdrop-filter: blur(8px);
+}
+body.manga-mode .ritual-visual .ritual-stage h3 {
+  font-size: clamp(22px, 2.2vw, 31px) !important;
+  line-height: 1.1;
+  margin: 6px 0 8px;
+  overflow-wrap: anywhere;
+}
+body.manga-mode .ritual-visual .ritual-stage p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0;
+}
+body.manga-mode .ritual-copy .number {
+  color: var(--mg-red);
+  font-family: 'Dela Gothic One', 'Unbounded', sans-serif;
+}
+body.manga-mode .ritual-list button {
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  border: 2px solid var(--mg-ink);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--mg-ink);
+}
+body.manga-mode .ritual-list button.active {
+  background: var(--mg-ink);
+  color: #fff;
+  box-shadow: 4px 4px 0 var(--mg-red);
+}
+body.manga-mode .ritual-visual {
+  border-left: 3px solid var(--mg-ink);
+  background: #0d1117 !important;
+}
+
+.ritual-sfx-stamp {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  z-index: 5;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 4px 4px 0 var(--mg-ink);
+  font-family: 'Dela Gothic One', 'Unbounded', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  transform: rotate(-7deg);
+  pointer-events: none;
+  user-select: none;
+}
+.ritual-comic-bubble {
+  position: absolute;
+  left: 24px;
+  top: 84px;
+  z-index: 5;
+  max-width: min(76%, 360px);
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--mg-card);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 5px 5px 0 var(--mg-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ritual-sfx-stamp.pop,
+.ritual-comic-bubble.pop {
+  animation: comicPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes comicPop {
+  0% {
+    transform: scale(0.92) rotate(-7deg);
+  }
+  60% {
+    transform: scale(1.06) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1) rotate(-7deg);
+  }
+}
+.ritual-comic-bubble.pop {
+  animation-name: bubblePop;
+}
+@keyframes bubblePop {
+  0% {
+    transform: translateY(6px) scale(0.96);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- ГЛАВА 05: Коллекционная 3D-карта Ханько + тизеры ---------- */
+body.manga-mode #loyalty {
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.055) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--mg-paper) !important;
+}
+body.manga-mode .holo-card {
+  border: 3px solid var(--mg-ink);
+  box-shadow: 8px 8px 0 var(--mg-ink), 0 24px 48px rgba(0, 0, 0, 0.22);
+}
+body.manga-mode .holo-hanko-stamp {
+  border: 2.5px solid #fff;
+  box-shadow: 4px 4px 0 #090b10;
+}
+body.manga-mode #news,
+body.manga-mode #news ~ section {
+  background: var(--mg-paper-2) !important;
+}
+body.manga-mode .cabinet-teaser,
+body.manga-mode #newsGrid a {
+  background: var(--mg-card) !important;
+  border: 2.5px solid var(--mg-ink) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--mg-shadow) !important;
+}
+
+/* ---------- ФИНАЛ: Эпилог серии с Mark II М453ЕС 159 ---------- */
+body.manga-mode .finale {
+  background: #0d1117 !important;
+}
+body.manga-mode .finale-mark {
+  background-image:
+    linear-gradient(90deg, transparent 60%, #0d1117 100%),
+    url("../img/manga/manga-finale-night.jpg") !important;
+  background-position: 42% 56% !important;
+  background-size: cover !important;
+}
+.manga-tbc-stamp {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  z-index: 4;
+  padding: 6px 13px;
+  border-radius: 6px;
+  background: var(--mg-ink);
+  color: var(--mg-yellow);
+  border: 2px solid var(--mg-yellow);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+body.manga-mode .finale-bottom {
+  background: var(--mg-paper-2);
+  border-top: 2.5px solid var(--mg-ink);
+  color: var(--mg-muted) !important;
+}
+body.manga-mode .finale-bottom > a,
+body.manga-mode .finale-bottom .legal-links a {
+  color: var(--mg-ink) !important;
+  font-weight: 700;
+}
+body.manga-mode .finale-foot-brand {
+  color: var(--mg-ink) !important;
+}
+body.manga-mode .finale-foot-brand img {
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+}
+body.manga-mode .finale-foot-brand small {
+  color: var(--mg-teal) !important;
+  font-weight: 700;
+}
+@media (max-width: 980px) {
+  body.manga-mode .finale-mark {
+    background-image:
+      linear-gradient(180deg, transparent 66%, #0d1117 100%),
+      url("../img/manga/manga-finale-night.jpg") !important;
+    background-position: 48% 58% !important;
+  }
+  .ritual-comic-bubble {
+    max-width: calc(100% - 48px);
+  }
+}
+
+/* ---------- Всплывающие манга SFX по клику ---------- */
+.manga-click-sfx {
+  position: fixed;
+  z-index: 160;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Dela Gothic One', 'Unbounded', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--mg-yellow);
+  -webkit-text-stroke: 1.5px var(--mg-ink);
+  text-shadow: 3px 3px 0 var(--mg-ink);
+  transform: translate(-50%, -50%) rotate(-9deg) scale(0.75);
+  animation: sfxFloat 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes sfxFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) rotate(-10deg) scale(0.72);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -65%) rotate(-6deg) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -135%) rotate(2deg) scale(0.95);
+  }
+}
+
+/* ---------- Появление комикс-панелей на скролле ---------- */
+body.manga-mode .work-card.reveal,
+body.manga-mode .ba-slider.reveal,
+body.manga-mode .cabinet-teaser.reveal {
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+/* ==========================================================================
+   V34: Углублённая «ручная» манга-стилизация (Персонаж мастера, 3-кадровый
+   комикс-стрип, кистевые штрихи фуде, фокус-линии, SSR-карта и cut-in)
+   ========================================================================== */
+
+body.manga-mode {
+  overflow-x: clip;
+  counter-reset: comicFrame;
+}
+
+/* ---------- Кистевые подчёркивания фуде под заголовками разделов ---------- */
+body.manga-mode #gallery h2::after,
+body.manga-mode #ba-compare h2::after,
+body.manga-mode .manga-strip-head h2::after,
+body.manga-mode #services .section-head h2::after,
+body.manga-mode #dry-cleaning .section-head h2::after,
+body.manga-mode #detailing .section-head h2::after,
+body.manga-mode #news .section-head h2::after {
+  content: "";
+  display: block;
+  width: min(240px, 75%);
+  height: 11px;
+  margin-top: 8px;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' fill='none'%3E%3Cpath d='M2 8.5C58 2.5 142 3.2 238 6.5' stroke='%23e03b2d' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M10 10.5C84 6.8 164 6.2 214 8.2' stroke='%23111317' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+body.manga-mode .dry-section .section-head h2::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' fill='none'%3E%3Cpath d='M2 8.5C58 2.5 142 3.2 238 6.5' stroke='%233be8df' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M10 10.5C84 6.8 164 6.2 214 8.2' stroke='%23f6c945' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Портрет мастера бокса в диалоговых облачках ---------- */
+.manga-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-ink);
+  background: var(--mg-paper);
+  flex-shrink: 0;
+}
+.manga-bubble-body {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.manga-hero-bubble {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.manga-master-bubble {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 13px;
+}
+.manga-master-bubble .bubble-speaker {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.ritual-comic-bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(82%, 440px);
+  top: 76px;
+}
+.ritual-comic-bubble .bubble-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--mg-ink);
+  color: var(--mg-cyan);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.ritual-comic-bubble p {
+  margin: 0;
+}
+.manga-success-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.manga-success-avatar {
+  width: 62px;
+  height: 62px;
+}
+
+/* ---------- Номерные манга-стикеры на реальных фото в галерее ---------- */
+body.manga-mode #gallery .work-card {
+  counter-increment: comicFrame;
+}
+body.manga-mode #gallery .work-card::before {
+  content: "КАДР " counter(comicFrame, decimal-leading-zero);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--mg-ink);
+  color: var(--mg-yellow);
+  border: 2px solid #fff;
+  box-shadow: 3px 3px 0 var(--mg-red);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+/* ---------- Трёхкадровый комикс-стрип между Галереей и Прайсом ---------- */
+.manga-strip-section {
+  position: relative;
+  padding: 64px 0;
+  background:
+    radial-gradient(rgba(17, 19, 23, 0.065) 1px, transparent 1px) 0 0 / 12px 12px,
+    var(--mg-paper);
+  border-top: 2.5px solid var(--mg-ink);
+}
+.manga-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.manga-strip-head .kicker {
+  color: var(--mg-red);
+  font-weight: 800;
+}
+.manga-strip-head .kicker::before {
+  background: var(--mg-red);
+}
+.manga-strip-head h2 {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.08;
+  color: var(--mg-ink);
+}
+.manga-strip-badge {
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 4px 4px 0 var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.manga-strip-card {
+  position: relative;
+  padding: 18px;
+  background: var(--mg-card);
+  border: 3px solid var(--mg-ink);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--mg-ink);
+}
+.manga-strip-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 8px;
+  background: var(--mg-paper-2);
+}
+.manga-strip-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.manga-strip-captions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.strip-caption-box {
+  padding: 12px 14px;
+  background: var(--mg-paper);
+  border: 2px solid var(--mg-ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--mg-ink);
+}
+.strip-caption-box span {
+  display: block;
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--mg-red);
+}
+.strip-caption-box b {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--mg-ink);
+}
+
+/* ---------- Фокус-линии аниме в Ритуале и SSR-метка на клубной карте ---------- */
+body.manga-mode .ritual-visual::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.22;
+  background: repeating-conic-gradient(
+    from 0deg at 72% 46%,
+    rgba(255, 255, 255, 0.28) 0deg 0.8deg,
+    transparent 0.8deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 72% 46%, transparent 28%, #000 72%);
+  mask-image: radial-gradient(circle at 72% 46%, transparent 28%, #000 72%);
+}
+.manga-ssr-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 11px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--mg-yellow) 0%, #ffea85 100%);
+  color: var(--mg-ink);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-red);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Вспышка Cut-In при смене сцен / записи ---------- */
+.manga-cutin {
+  position: fixed;
+  left: 22px;
+  bottom: 24px;
+  z-index: 155;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--mg-ink);
+  color: #fff;
+  border: 2.5px solid var(--mg-yellow);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 var(--mg-red);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-120%) skewX(-8deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.manga-cutin.show {
+  opacity: 1;
+  transform: translateX(0) skewX(-8deg);
+}
+.manga-cutin-tag {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+.manga-cutin b {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 980px) {
+  body.manga-mode .ritual-visual {
+    min-height: 500px !important;
+  }
+  .ritual-comic-bubble {
+    top: 70px;
+    left: 16px;
+    right: 16px;
+    max-width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 760px) {
+  .manga-strip-captions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .manga-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .manga-hero-bubble,
+  .manga-master-bubble,
+  .ritual-comic-bubble {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .ritual-sfx-stamp {
+    left: 16px;
+    top: 14px;
+    font-size: 16px;
+    padding: 4px 11px;
+  }
+  .ritual-comic-bubble {
+    top: 58px;
+  }
+  .ritual-comic-bubble p,
+  .manga-master-bubble p,
+  .manga-hero-bubble p {
+    font-size: 12.5px;
+  }
+  .manga-cutin {
+    bottom: 76px;
+    left: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manga-click-sfx,
+  body.manga-mode .diag-blueprint.is-flipping,
+  .ritual-sfx-stamp.pop,
+  .ritual-comic-bubble.pop,
+  .manga-cutin {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -126,6 +126,10 @@ section{padding:86px 0;}
 .consent-check a{color:var(--jade-dark);text-decoration:underline;text-underline-offset:2px;}
 .book-widget .consent-check{color:#AEB8C2;}
 .book-widget .consent-check a{color:#56D7D8;}
+.book-widget .btn-outline{border-color:rgba(255,255,255,.32);color:#EAF0F2;}
+.book-widget .btn-outline:hover{background:rgba(255,255,255,.14);border-color:#fff;color:#fff;}
+.book-widget .btn-dark{background:#18272F;color:#fff;border:1px solid rgba(97,229,223,.34);}
+.book-widget .btn-dark:hover{background:#213540;}
 .legal-links{display:flex;gap:14px;flex-wrap:wrap;}
 .legal-links a{text-decoration:underline;text-underline-offset:3px;}
 
@@ -270,37 +274,7 @@ section{padding:86px 0;}
    Премиальные фичи: курсор, магнитные кнопки, живая витрина, геймификация
    ========================================================================== */
 
-/* ---------- кастомный курсор-капля (только десктоп, с тонким наведением) ---------- */
-@media (hover:hover) and (pointer:fine){
-  body.custom-cursor-on,body.custom-cursor-on *{cursor:none !important;}
-  .custom-cursor{
-    --cursor-progress:8%;position:fixed;top:0;left:0;width:24px;height:28px;pointer-events:none;z-index:9998;
-    will-change:transform;transition:opacity .2s ease;
-    opacity:0;filter:drop-shadow(0 3px 7px rgba(0,0,0,.3));
-  }
-  .custom-cursor.visible{opacity:1;}
-  .cursor-scale-wrap{position:absolute;inset:0;transform:scale(1);transition:transform .16s var(--ease-soft);}
-  .cursor-drop-shape{--drop-angle:0deg;--drop-stretch:1;--drop-squash:1;position:absolute;inset:0;transform:rotate(var(--drop-angle)) scaleX(var(--drop-squash)) scaleY(var(--drop-stretch));transform-origin:50% 62%;will-change:transform}
-  .custom-cursor svg{position:absolute;inset:0;width:100%;height:100%;fill:rgba(7,15,18,.72);stroke:#67e1dc;stroke-width:1.35;}
-  .cursor-drop-fill{position:absolute;z-index:1;inset:2px;background:linear-gradient(to top,#168d91 0,#67e1dc var(--cursor-progress),transparent var(--cursor-progress));clip-path:polygon(50% 0,72% 27%,91% 54%,100% 70%,94% 86%,78% 97%,50% 100%,22% 97%,6% 86%,0 70%,9% 54%,28% 27%);}
-  .custom-cursor.hover-target .cursor-scale-wrap{transform:scale(1.35);}
-  .custom-cursor.cursor-card .cursor-scale-wrap{transform:scale(1.55);}
-  .custom-cursor.cursor-cta .cursor-scale-wrap{transform:scale(1.5);}
-  .custom-cursor.hover-target:after{content:"";position:absolute;inset:-7px;border:1px solid rgba(103,225,220,.55);border-radius:50%;animation:cursorWaterRing 1.15s ease-out infinite}
-  .custom-cursor.cursor-card:after{inset:-10px;border-color:rgba(103,225,220,.75);animation-duration:1.5s}
-  .custom-cursor.cursor-cta:after{inset:-6px;border-width:2px;border-color:rgba(255,138,101,.8);animation-duration:.85s}
-  .custom-cursor.pressed .cursor-scale-wrap{transform:scale(.78)}
-}
-.cursor-impulse{position:fixed;z-index:9997;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;border:2px solid rgba(255,138,101,.9);box-shadow:0 0 20px rgba(255,138,101,.5);animation:cursorImpulseBurst .5s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes cursorImpulseBurst{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(4.2)}}
-.cursor-trail-drop{position:fixed;z-index:9996;width:4px;height:5px;margin:-2.5px 0 0 -2px;border-radius:50% 50% 60% 40%;background:linear-gradient(180deg,#8be9e4,#168d91);pointer-events:none;opacity:.8;animation:cursorTrailFall .56s ease-in forwards}
-@keyframes cursorTrailFall{0%{opacity:.8;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx,0px),var(--ty,14px)) scale(.25)}}
-
-@keyframes cursorWaterRing{0%{transform:scale(.65);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
-.water-click-ripple{position:fixed;z-index:9997;width:12px;height:12px;border:1px solid rgba(103,225,220,.8);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:waterClickRipple .62s ease-out forwards}
-@keyframes waterClickRipple{0%{opacity:.9;box-shadow:0 0 0 0 rgba(103,225,220,.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(5);box-shadow:0 0 0 7px rgba(103,225,220,0)}}
-.water-click-spark{position:fixed;z-index:9997;width:5px;height:7px;border-radius:50% 50% 58% 42%;background:#67e1dc;pointer-events:none;transform:translate(-50%,-50%);animation:waterClickSpark .5s cubic-bezier(.2,.7,.25,1) forwards}
-@keyframes waterClickSpark{0%{opacity:.9;transform:translate(-50%,-50%) scale(.8)}60%{opacity:.75;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y) + 12px)) scale(.45)}}
+/* Кастомный курсор-капля отключён — используем нативный курсор без скрытия */
 @keyframes bubbleFloat{
   0%{transform:translate(-50%,-50%) scale(0.4);opacity:.8;}
   100%{transform:translate(-50%,-50%) translateY(-46px) scale(1);opacity:0;}
@@ -398,7 +372,7 @@ section{padding:86px 0;}
 .xp-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--jade),var(--gold));transition:width 1.1s var(--ease);position:relative;}
 .xp-bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);animation:xpShine 2.4s ease-in-out infinite;}
 @keyframes xpShine{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
-.xp-bar-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:var(--sumi);mix-blend-mode:difference;}
+.xp-bar-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#0B1015;text-shadow:0 1px 2px rgba(255,255,255,.7);}
 
 /* ---------- значки-ачивки ---------- */
 .achievement-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(100px,1fr));gap:12px;}

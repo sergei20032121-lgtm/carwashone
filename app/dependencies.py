@@ -25,9 +25,16 @@ def get_current_user(
     if not payload:
         raise credentials_error
 
-    user_id = payload.get("sub")
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    raw_sub = payload.get("sub")
+    try:
+        user_id = int(raw_sub)
+    except (TypeError, ValueError):
+        raise credentials_error
+
+    user = db.query(User).filter(User.id == user_id).first()
     if not user or not user.is_active:
+        raise credentials_error
+    if payload.get("tv", 1) != (user.token_version or 1):
         raise credentials_error
     return user
 

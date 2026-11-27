@@ -76,8 +76,13 @@ def set_birthday(data: BirthdayUpdate, user: User = Depends(get_current_user), d
 
 # ---------------------- Подарочные сертификаты ----------------------
 
-@router.post("/gift-certificates", response_model=GiftCertificateOut, summary="Купить подарочный сертификат")
-def create_certificate(data: GiftCertificateCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@router.post(
+    "/gift-certificates",
+    response_model=GiftCertificateOut,
+    dependencies=[Depends(require_admin)],
+    summary="Выпустить подарочный сертификат (только админ)",
+)
+def create_certificate(data: GiftCertificateCreate, db: Session = Depends(get_db)):
     while True:
         code = "GIFT-" + generate_code(8)
         if not db.query(GiftCertificate).filter(GiftCertificate.code == code).first():
@@ -89,9 +94,9 @@ def create_certificate(data: GiftCertificateCreate, user: User = Depends(get_cur
     return cert
 
 
-@router.post("/gift-certificates/redeem", response_model=GiftCertificateOut, summary="Погасить сертификат (в оплату записи)")
+@router.post("/gift-certificates/redeem", response_model=GiftCertificateOut, summary="Активировать подарочный сертификат на баланс")
 def redeem_certificate(data: GiftCertificateRedeem, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    cert = db.query(GiftCertificate).filter(GiftCertificate.code == data.code).first()
+    cert = db.query(GiftCertificate).filter(GiftCertificate.code == data.code.strip().upper()).first()
     if not cert:
         raise HTTPException(404, "Сертификат с таким кодом не найден")
     if cert.is_used:
@@ -99,6 +104,7 @@ def redeem_certificate(data: GiftCertificateRedeem, user: User = Depends(get_cur
     cert.is_used = True
     cert.used_by_user_id = user.id
     cert.used_at = datetime.utcnow()
+    user.certificate_balance = round(float(user.certificate_balance or 0) + float(cert.amount or 0), 2)
     db.commit()
     db.refresh(cert)
     return cert

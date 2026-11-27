@@ -123,6 +123,9 @@
     .content{padding:0;}
     #employeesCard{border:none;box-shadow:none;}
   }
+  .adm-emp-create-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end;}
+  .adm-shift-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;}
+  .adm-emp-row-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;gap:10px;align-items:end;}
   @media (max-width:900px){
     .layout{grid-template-columns:1fr;}
     .sidebar{display:flex;overflow-x:auto;gap:4px;padding:10px;position:sticky;top:64px;z-index:40;box-shadow:0 8px 18px rgba(0,0,0,.08);}
@@ -134,11 +137,12 @@
     .form-grid{grid-template-columns:1fr;}
     .shift-grid{grid-template-columns:repeat(2,1fr)}.client-summary{grid-template-columns:1fr 1fr}.client-main{grid-column:1/-1}
   }
-  @media (max-width:560px){
+  @media (max-width:640px){
     .topbar .wrap{padding:0 14px;}
     .brand b{font-family:'Manrope',sans-serif;font-size:12px;}
     .topbar .back{display:none;}
     .stat-grid{grid-template-columns:1fr;}
+    .adm-emp-create-grid,.adm-emp-row-grid,.adm-shift-grid{grid-template-columns:1fr!important;}
     .auth-wrap{margin:36px 16px;}
     .auth-card{padding:20px;}
     .booking-controlbar{grid-template-columns:1fr}.load-timeline{margin-bottom:12px}.booking-kanban{grid-template-columns:repeat(4,84vw);scroll-snap-type:x mandatory}.kanban-column{scroll-snap-align:start}.schedule-week{grid-template-columns:110px repeat(7,88px)}
@@ -315,7 +319,7 @@
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
           <div class="field"><label for="svcName">Название</label><input type="text" id="svcName"></div>
           <div class="field"><label for="svcCategory">Категория</label>
-            <select id="svcCategory"><option value="wash">Мойка</option><option value="dry_cleaning">Химчистка</option></select>
+            <select id="svcCategory"><option value="wash">Мойка</option><option value="dry_cleaning">Химчистка</option><option value="detailing">Детейлинг</option></select>
           </div>
           <div class="field"><label for="svcSort">Сортировка</label><input type="number" id="svcSort" value="0"></div>
           <div class="field"><label for="svcPriceFrom">Цена «от» ₽</label><input type="number" id="svcPriceFrom"></div>
@@ -371,7 +375,7 @@
 
       <div class="card" style="padding:20px;margin-bottom:16px;">
         <h3 style="font-size:14px;margin-bottom:12px;">Добавить сотрудника</h3>
-        <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end;">
+        <div class="adm-emp-create-grid">
           <div class="field" style="margin-bottom:0;"><label for="newEmpName">Имя</label><input type="text" id="newEmpName" placeholder="Например, Пётр"></div>
           <div class="field" style="margin-bottom:0;"><label for="newEmpPosition">Должность</label>
             <select id="newEmpPosition"><option>Мойщик</option><option>Химчист</option><option>Администратор</option></select>
@@ -388,7 +392,7 @@
 
       <div class="card" style="padding:20px;" id="employeesCard">
         <h3 style="font-size:14px;margin-bottom:12px;">Проставить смену</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;">
+        <div class="adm-shift-grid">
           <div class="field" style="margin-bottom:0;"><label for="shiftEmployee">Сотрудник</label><select id="shiftEmployee"></select></div>
           <div class="field" style="margin-bottom:0;"><label for="shiftDate">Дата</label><input type="date" id="shiftDate"></div>
           <div class="field" style="margin-bottom:0;"><label for="shiftType">Тип смены</label>
@@ -673,12 +677,18 @@
   const authStatusEl = document.getElementById('authStatus');
   function setAuthStatus(msg, type) { authStatusEl.textContent = msg; authStatusEl.className = 'auth-status ' + (type || ''); }
 
+  function adminRoleHint(role) {
+    if (role === 'manager') return 'Для руководителя используйте страницу manager.html';
+    if (role === 'master') return 'Для мастера используйте страницу master.html';
+    return 'Этот вход только для администратора';
+  }
+
   document.getElementById('loginBtn').addEventListener('click', async () => {
     const login = document.getElementById('loginInput').value.trim();
     const password = document.getElementById('passwordInput').value;
     try {
       const data = await api('/auth/login', { method: 'POST', body: JSON.stringify({ login, password }) });
-      if (data.role === 'client') { setAuthStatus('Этот вход только для сотрудников/админа', 'err'); return; }
+      if (data.role !== 'admin') { setAuthStatus(adminRoleHint(data.role), 'err'); return; }
       setAuthToken(data.access_token, data.role);
       showPanel();
     } catch (e) { setAuthStatus('Неверный логин или пароль', 'err'); }
@@ -696,9 +706,9 @@
     loadEmployees(); loadOverview(); loadBookings(); loadDry(); loadServices(); loadVk(); loadVkMessages(); loadAuditLog(); loadCommunicationSummary();
     if (window.Notification && Notification.permission === 'default') { Notification.requestPermission(); }
     setInterval(loadCommunicationSummary, 30000);
-    document.getElementById('payrollDay').value = new Date().toISOString().slice(0, 10);
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const weekAgoIso = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    const todayIso = localIsoDate();
+    const weekAgoIso = localIsoDate(new Date(Date.now() - 6 * 86400000));
+    document.getElementById('payrollDay').value = todayIso;
     document.getElementById('walkinFilterFrom').value = weekAgoIso;
     document.getElementById('walkinFilterTo').value = todayIso;
     document.getElementById('shiftDate').value = todayIso;
@@ -714,8 +724,8 @@
     document.querySelector('.sidebar').classList.remove('mobile-open');
     document.getElementById('mobileMenuBackdrop').classList.remove('show');
   }
-  function activateTab(tab) {
-    if (tab === 'logout') { clearAuth(); location.reload(); return; }
+  async function activateTab(tab) {
+    if (tab === 'logout') { await logoutSession(); location.reload(); return; }
     document.querySelectorAll('.tab-btn').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     document.querySelectorAll('[data-mobile-tab]').forEach(button => button.classList.toggle('active', button.dataset.mobileTab === tab));
     document.querySelectorAll('.tab-page').forEach(page => page.style.display = 'none');
@@ -1016,7 +1026,11 @@
   document.getElementById('refreshBookings').addEventListener('click', loadBookings);
   document.getElementById('exportBookingsCsv').addEventListener('click', () => {
     const rows = getFilteredBookingRows();
-    const quote = value => `"${String(value ?? '').replaceAll('"','""')}"`;
+    const safeCell = value => {
+      const s = String(value ?? '');
+      return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    };
+    const quote = value => `"${safeCell(value).replaceAll('"','""')}"`;
     const csv = [
       ['№','Дата и время','Клиент','Телефон','Услуга','Цена','Скидка','Статус'].map(quote).join(';'),
       ...rows.map(row => [
@@ -1084,17 +1098,17 @@
       <div class="ledger-day">
         <div class="ledger-day-head">
           <span class="day-title">${dateLabel}</span>
-          <span class="admin-tag">Администратор дня: ${adminNames}</span>
+          <span class="admin-tag">Администратор дня: ${escapeHtml(adminNames)}</span>
         </div>
         <table class="ledger-table">
           <thead><tr><th>Время</th><th>Авто</th><th>Услуга</th><th>Кто мыл</th><th>Сумма</th><th>Действия</th></tr></thead>
           <tbody>
             ${dayOrders.map(o => `
               <tr>
-                <td class="mono">${o.time_note || '—'}</td>
-                <td>${o.car_model || '—'}</td>
-                <td>${o.service_name_raw}${o.extra_service ? ' · ' + o.extra_service : ''}</td>
-                <td>${o.assigned_employee_names.length ? o.assigned_employee_names.map(n => `<span class="emp-chip">${n}</span>`).join('') : '<span class="text-muted">не назначено</span>'}</td>
+                <td class="mono">${escapeHtml(o.time_note || '—')}</td>
+                <td>${escapeHtml(o.car_model || '—')}</td>
+                <td>${escapeHtml(o.service_name_raw)}${o.extra_service ? ' · ' + escapeHtml(o.extra_service) : ''}</td>
+                <td>${o.assigned_employee_names.length ? o.assigned_employee_names.map(n => `<span class="emp-chip">${escapeHtml(n)}</span>`).join('') : '<span class="text-muted">не назначено</span>'}</td>
                 <td class="mono">${Math.round(o.amount)} ₽</td>
                 <td class="ledger-actions" style="white-space:nowrap;">
                   <button class="btn btn-outline" data-edit-walkin="${o.id}">✎</button>
@@ -1174,8 +1188,8 @@
       amount: parseFloat(document.getElementById('wAmount').value),
       client_phone: document.getElementById('wPhone').value || null,
     };
-    if (!body.order_date || !body.service_name_raw || !body.amount) {
-      wStatusEl.textContent = 'Заполните дату, услугу и сумму'; wStatusEl.className = 'auth-status err'; return;
+    if (!body.order_date || !body.service_name_raw || !Number.isFinite(body.amount) || body.amount < 0) {
+      wStatusEl.textContent = 'Заполните дату, услугу и сумму (от 0 ₽)'; wStatusEl.className = 'auth-status err'; return;
     }
     try {
       if (walkinEditingId) {
@@ -1186,6 +1200,8 @@
       } else {
         await api('/walk-in', { method: 'POST', body: JSON.stringify(body) });
         wStatusEl.textContent = 'Добавлено'; wStatusEl.className = 'auth-status ok';
+        resetWalkinForm();
+        document.getElementById('wDate').value = body.order_date;
       }
       loadWalkin();
     } catch (e) { wStatusEl.textContent = e.message; wStatusEl.className = 'auth-status err'; }
@@ -1227,9 +1243,9 @@
       const rows = await api('/dry-cleaning/orders');
       document.querySelector('#dryTable tbody').innerHTML = rows.slice(0, 100).map(o => `
         <tr>
-          <td>${o.order_date}</td><td>${o.car_model}</td><td>${o.works_description}</td>
+          <td>${escapeHtml(o.order_date)}</td><td>${escapeHtml(o.car_model)}</td><td>${escapeHtml(o.works_description)}</td>
           <td>${Math.round(o.amount)} ₽</td>
-          <td>${o.assigned_employee_names.length ? o.assigned_employee_names.map(n => `<span class="emp-chip">${n}</span>`).join('') : '<span class="text-muted">не назначено</span>'}</td>
+          <td>${o.assigned_employee_names.length ? o.assigned_employee_names.map(n => `<span class="emp-chip">${escapeHtml(n)}</span>`).join('') : '<span class="text-muted">не назначено</span>'}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" data-edit-dry="${o.id}">Изменить</button>
             <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" data-assign-dry="${o.id}">👥 Сотрудники</button>
@@ -1336,14 +1352,14 @@
   let svcEditingId = null;
   let allServicesCache = [];
 
+  const svcCatLabels = { wash: 'Мойка', dry_cleaning: 'Химчистка', detailing: 'Детейлинг' };
+
   async function loadServices() {
     try {
-      const wash = await api('/services?category=wash');
-      const dry = await api('/dry-cleaning/services');
-      allServicesCache = [...wash, ...dry];
+      allServicesCache = await api('/services/admin');
       document.querySelector('#servicesTable tbody').innerHTML = allServicesCache.map(s => `
         <tr>
-          <td>${s.category === 'wash' ? 'Мойка' : 'Химчистка'}</td><td>${s.name}</td>
+          <td>${escapeHtml(svcCatLabels[s.category] || s.category)}</td><td>${escapeHtml(s.name)}</td>
           <td>${Math.round(s.price_from)}${s.price_to ? '–' + Math.round(s.price_to) : ''} ₽</td>
           <td>${s.duration_min || '—'}</td><td>${s.counts_towards_loyalty ? '🍍 да' : '—'}</td>
           <td><button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" data-edit-svc="${s.id}">Изменить</button></td>
@@ -1360,7 +1376,7 @@
     document.getElementById('serviceFormTitle').textContent = s ? `Изменить: ${s.name}` : 'Новая услуга';
     document.getElementById('svcName').value = s ? s.name : '';
     document.getElementById('svcCategory').value = s ? s.category : 'wash';
-    document.getElementById('svcSort').value = 0;
+    document.getElementById('svcSort').value = s ? (s.sort_order ?? 0) : 0;
     document.getElementById('svcPriceFrom').value = s ? s.price_from : '';
     document.getElementById('svcPriceTo').value = (s && s.price_to) ? s.price_to : '';
     document.getElementById('svcDuration').value = s ? (s.duration_min || '') : '';
@@ -1403,7 +1419,7 @@
     try {
       employeesCache = await api('/schedule/employees');
       const shiftSelect = document.getElementById('shiftEmployee');
-      if (shiftSelect) shiftSelect.innerHTML = employeesCache.map(e => `<option value="${e.id}">${e.full_name}</option>`).join('');
+      if (shiftSelect) shiftSelect.innerHTML = employeesCache.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
       const adminCandidates = employeesCache.filter(employee => employee.is_admin_role);
       const adminDutySelect = document.getElementById('adminDutyEmployee');
       adminDutySelect.innerHTML = adminCandidates.length
@@ -1415,8 +1431,8 @@
 
       document.getElementById('employeesManageList').innerHTML = employeesCache.map(e => `
         <div class="card" style="padding:16px;margin-bottom:10px;">
-          <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;gap:10px;align-items:end;">
-            <div class="field" style="margin-bottom:0;"><label>Имя</label><input type="text" data-name="${e.id}" value="${e.full_name}"></div>
+          <div class="adm-emp-row-grid">
+            <div class="field" style="margin-bottom:0;"><label>Имя</label><input type="text" data-name="${e.id}" value="${escapeHtml(e.full_name)}"></div>
             <div class="field" style="margin-bottom:0;"><label>Должность</label>
               <select data-position="${e.id}">
                 ${['Мойщик','Химчист','Администратор'].map(p => `<option ${p===e.position?'selected':''}>${p}</option>`).join('')}
@@ -1583,7 +1599,7 @@
           background:${isOn ? 'rgba(30,138,114,0.14)' : 'var(--washi-2)'};
           color:${isOn ? 'var(--jade-dark)' : 'var(--ink-soft)'};
           transition:all .15s ease;">
-          ${isOn ? '✓ ' : ''}${e.full_name}${e.is_admin_role ? ' 👑' : ''}
+          ${isOn ? '✓ ' : ''}${escapeHtml(e.full_name)}${e.is_admin_role ? ' 👑' : ''}
         </button>`;
       }).join('');
       listEl.querySelectorAll('.emp-toggle-chip').forEach(chip => {
@@ -1622,9 +1638,9 @@
       const posts = await api('/vk/posts');
       document.getElementById('vkPostsPreview').innerHTML = posts.length ? posts.map(p => `
         <div class="gallery-item" style="height:auto;aspect-ratio:auto;">
-          ${p.photo_urls[0] ? `<img src="${p.photo_urls[0]}" style="aspect-ratio:16/10;object-fit:cover;">` : ''}
+          ${safeMediaUrl(p.photo_urls[0]) ? `<img src="${safeMediaUrl(p.photo_urls[0])}" style="aspect-ratio:16/10;object-fit:cover;">` : ''}
           <div style="padding:10px;background:var(--washi-card);border:1px solid var(--line);border-top:none;">
-            <p style="font-size:12.5px;color:var(--ink-soft);max-height:60px;overflow:hidden;">${(p.text || '').slice(0,140)}</p>
+            <p style="font-size:12.5px;color:var(--ink-soft);max-height:60px;overflow:hidden;">${escapeHtml((p.text || '').slice(0,140))}</p>
             <span style="font-size:11px;color:var(--ink-soft-2);">${p.published_at ? new Date(p.published_at).toLocaleDateString('ru-RU') : ''} · ♥ ${p.likes}</span>
           </div>
         </div>`).join('') : '<div class="empty-state"><span class="empty-icon">📰</span><p>Постов ещё нет — сохрани настройки и нажми «Синхронизировать».</p></div>';
@@ -1958,10 +1974,10 @@
       document.querySelector('#auditTable tbody').innerHTML = rows.map(r => `
         <tr>
           <td>${new Date(r.created_at).toLocaleString('ru-RU')}</td>
-          <td>${r.actor_name || '—'}</td>
-          <td>${actionLabels[r.action] || r.action}</td>
-          <td>${entityLabels[r.entity] || r.entity}${r.entity_id ? ' #' + r.entity_id : ''}</td>
-          <td class="text-muted" style="font-size:12.5px;">${r.note || ''}</td>
+          <td>${escapeHtml(r.actor_name || '—')}</td>
+          <td>${escapeHtml(actionLabels[r.action] || r.action)}</td>
+          <td>${escapeHtml(entityLabels[r.entity] || r.entity)}${r.entity_id ? ' #' + r.entity_id : ''}</td>
+          <td class="text-muted" style="font-size:12.5px;">${escapeHtml(r.note || '')}</td>
         </tr>`).join('') || '<tr><td colspan="5" class="text-muted">Пока пусто</td></tr>';
     } catch (e) {}
   }
@@ -2152,7 +2168,7 @@
       const d = await api('/admin/payroll/daily?day=' + day);
       document.querySelector('#payrollDayTable tbody').innerHTML = d.employees.map(e => `
         <tr>
-          <td>${e.full_name}</td><td>${e.jobs_count}</td>
+          <td>${escapeHtml(e.full_name)}</td><td>${e.jobs_count}</td>
           <td class="mono">${Math.round(e.earned_raw)} ₽</td>
           <td>${e.guarantee_applied ? '<span class="badge status-pending">доплата до минимума</span>' : '—'}</td>
           <td class="mono" style="font-weight:700;">${Math.round(e.final_payout)} ₽</td>
@@ -2168,14 +2184,17 @@
     try {
       const d = await api(`/admin/payroll/weekly?date_from=${from}&date_to=${to}`);
       document.querySelector('#payrollWeekTable tbody').innerHTML = d.employees.map(e => `
-        <tr><td>${e.full_name}</td><td>${e.days_worked}</td><td>${e.jobs_count}</td><td class="mono" style="font-weight:700;">${Math.round(e.total_payout)} ₽</td></tr>`).join('') || '<tr><td colspan="4" class="text-muted">Нет данных за период</td></tr>';
+        <tr><td>${escapeHtml(e.full_name)}</td><td>${e.days_worked}</td><td>${e.jobs_count}</td><td class="mono" style="font-weight:700;">${Math.round(e.total_payout)} ₽</td></tr>`).join('') || '<tr><td colspan="4" class="text-muted">Нет данных за период</td></tr>';
       document.getElementById('payrollWeekTotal').textContent = `Выручка за период: ${Math.round(d.total_revenue).toLocaleString('ru-RU')} ₽`;
     } catch (e) { alert('Не удалось загрузить отчёт: ' + e.message); }
   });
 
   document.getElementById('printScheduleBtn').addEventListener('click', () => window.print());
 
-  if (getAuthToken() && getAuthRole() !== 'client') { showPanel(); }
+  if (getAuthToken() && getAuthRole() === 'admin') { showPanel(); }
+  else if (getAuthToken() && (getAuthRole() === 'manager' || getAuthRole() === 'master')) {
+    setAuthStatus(adminRoleHint(getAuthRole()), 'err');
+  }
 </script>
 </body>
 </html>

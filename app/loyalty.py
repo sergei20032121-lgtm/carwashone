@@ -26,6 +26,38 @@ class StampResult:
     punch_count_after: int = 0   # что показывать на карте после этой мойки
 
 
+def _grant_stamp(
+    db: Session,
+    user: User,
+    booking_id: Optional[int] = None,
+    walk_in_order_id: Optional[int] = None,
+    with_discount: bool = True,
+) -> StampResult:
+    stamp_number = (user.punch_count or 0) + 1  # 1..12
+    if stamp_number > 12:
+        stamp_number = 1
+    discount = 0
+    if with_discount:
+        if stamp_number == 6:
+            discount = 50
+        elif stamp_number == 12:
+            discount = 100
+
+    user.total_full_washes = (user.total_full_washes or 0) + 1
+    # Если подарочный/реферальный штамп без списания попал на 6 или 12,
+    # цикл всё равно корректно сбрасывается на 12, а при обычной мойке скидка применяется сразу.
+    user.punch_count = 0 if stamp_number == 12 else stamp_number
+
+    db.add(PineappleStampLog(
+        user_id=user.id,
+        booking_id=booking_id,
+        walk_in_order_id=walk_in_order_id,
+        stamp_number=stamp_number,
+        discount_applied_pct=discount,
+    ))
+    return StampResult(applied=True, stamp_number=stamp_number, discount_pct=discount, punch_count_after=user.punch_count)
+
+
 def register_wash(
     db: Session,
     user: User,
@@ -37,25 +69,17 @@ def register_wash(
     if not service.counts_towards_loyalty:
         return StampResult(applied=False)
 
-    stamp_number = user.punch_count + 1  # 1..12
-    discount = 0
-    if stamp_number == 6:
-        discount = 50
-    elif stamp_number == 12:
-        discount = 100
+    res = _grant_stamp(db, user, booking_id=booking_id, walk_in_order_id=walk_in_order_id, with_discount=True)
 
-    user.total_full_washes = (user.total_full_washes or 0) + 1
-    user.punch_count = 0 if stamp_number == 12 else stamp_number
+    # Реферальный бонус выдаём один раз — после первой реальной полной мойки приглашённого
+    if user.referred_by_user_id and not user.referral_rewarded:
+        referrer = db.query(User).filter(User.id == user.referred_by_user_id).first()
+        user.referral_rewarded = True
+        if referrer and referrer.id != user.id:
+            _grant_stamp(db, referrer, with_discount=False)
+            _grant_stamp(db, user, with_discount=False)
 
-    db.add(PineappleStampLog(
-        user_id=user.id,
-        booking_id=booking_id,
-        walk_in_order_id=walk_in_order_id,
-        stamp_number=stamp_number,
-        discount_applied_pct=discount,
-    ))
-
-    return StampResult(applied=True, stamp_number=stamp_number, discount_pct=discount, punch_count_after=user.punch_count)
+    return res
 
 
 def price_with_discount(price: float, discount_pct: int) -> float:

@@ -45,14 +45,18 @@
   .progress-caption{font-size:13px;color:var(--ink-soft);margin-top:10px;}
 
   .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+  .mgr-emp-create-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:20px;}
+  .mgr-shift-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;}
+  .mgr-emp-row-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;gap:10px;align-items:end;}
   @media (max-width:900px){.two-col{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:repeat(2,1fr);}}
-  @media (max-width:560px){
+  @media (max-width:640px){
     .topbar .wrap{padding:0 16px;}
     .brand b{font-family:'Manrope',sans-serif;font-size:13px;}
     .page{padding:24px 16px 80px;}
     .auth-wrap{margin:36px 16px;}
     .auth-card,.card-section,.progress-section{padding:20px;}
     .kpi-grid{grid-template-columns:1fr;gap:10px;}
+    .mgr-emp-create-grid,.mgr-emp-row-grid,.mgr-shift-grid,.manager-admin-form{grid-template-columns:1fr!important;}
     .period-picker{width:100%;overflow-x:auto;}
     .ranking-row{grid-template-columns:24px 1fr auto;}
     .ranking-count{display:none;}
@@ -164,7 +168,7 @@
     <div id="employeesManageList" style="margin-bottom:20px;"></div>
     <hr class="divider">
     <h4 style="font-size:14px;margin-bottom:12px;">Добавить сотрудника</h4>
-    <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:20px;">
+    <div class="mgr-emp-create-grid">
       <div class="field" style="margin-bottom:0;"><label>Имя</label><input type="text" id="newEmpName" placeholder="Например, Пётр"></div>
       <div class="field" style="margin-bottom:0;"><label>Должность</label>
         <select id="newEmpPosition"><option>Мойщик</option><option>Химчист</option><option>Администратор</option></select>
@@ -185,7 +189,7 @@
     <div class="auth-status" id="managerAdminStatus"></div>
     <hr class="divider">
     <h4 style="font-size:14px;margin-bottom:12px;">Проставить смену</h4>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;">
+    <div class="mgr-shift-grid">
       <div class="field" style="margin-bottom:0;"><label>Сотрудник</label><select id="shiftEmployee"></select></div>
       <div class="field" style="margin-bottom:0;"><label>Дата</label><input type="date" id="shiftDate"></div>
       <div class="field" style="margin-bottom:0;"><label>Тип смены</label>
@@ -260,7 +264,7 @@
         rankEl.innerHTML = d.employee_ranking.map((r, i) => `
           <div class="ranking-row">
             <span class="rank-num ${i === 0 ? 'top' : ''}">${i + 1}</span>
-            <div><div class="ranking-name">${r.full_name}</div><div class="ranking-count">${r.washes_count} заказов</div></div>
+            <div><div class="ranking-name">${escapeHtml(r.full_name)}</div><div class="ranking-count">${r.washes_count} заказов</div></div>
             <span></span>
             <span class="ranking-revenue">${fmt(r.revenue)}</span>
           </div>`).join('');
@@ -274,16 +278,22 @@
 
   document.getElementById('applyPeriod').addEventListener('click', loadDashboard);
 
+  function localIsoDate(d = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   function showDashboard() {
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('dashboard').style.display = 'block';
     const today = new Date();
     const monthAgo = new Date(today.getTime() - 30 * 24 * 3600 * 1000);
-    document.getElementById('dateTo').value = today.toISOString().slice(0, 10);
-    document.getElementById('dateFrom').value = monthAgo.toISOString().slice(0, 10);
-    document.getElementById('payDay').value = today.toISOString().slice(0, 10);
-    document.getElementById('shiftDate').value = today.toISOString().slice(0, 10);
-    document.getElementById('managerAdminDate').value = today.toISOString().slice(0, 10);
+    const todayIso = localIsoDate(today);
+    document.getElementById('dateTo').value = todayIso;
+    document.getElementById('dateFrom').value = localIsoDate(monthAgo);
+    document.getElementById('payDay').value = todayIso;
+    document.getElementById('shiftDate').value = todayIso;
+    document.getElementById('managerAdminDate').value = todayIso;
     loadDashboard();
     loadEmployeesManage();
     initRevealObserver();
@@ -295,16 +305,16 @@
   async function loadEmployeesManage() {
     try {
       employeesCache = await api('/schedule/employees');
-      document.getElementById('shiftEmployee').innerHTML = employeesCache.map(e => `<option value="${e.id}">${e.full_name}</option>`).join('');
+      document.getElementById('shiftEmployee').innerHTML = employeesCache.map(e => `<option value="${e.id}">${escapeHtml(e.full_name)}</option>`).join('');
       const admins = employeesCache.filter(employee => employee.is_admin_role);
       document.getElementById('managerAdminEmployee').innerHTML = admins.length
-        ? admins.map(employee => `<option value="${employee.id}">${employee.full_name}</option>`).join('')
+        ? admins.map(employee => `<option value="${employee.id}">${escapeHtml(employee.full_name)}</option>`).join('')
         : '<option value="">Нет сотрудников с допуском</option>';
       document.getElementById('managerAdminSave').disabled = !admins.length;
       document.getElementById('employeesManageList').innerHTML = employeesCache.map(e => `
         <div class="card" style="padding:16px;margin-bottom:10px;">
-          <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;gap:10px;align-items:end;">
-            <div class="field" style="margin-bottom:0;"><label>Имя</label><input type="text" data-name="${e.id}" value="${e.full_name}"></div>
+          <div class="mgr-emp-row-grid">
+            <div class="field" style="margin-bottom:0;"><label>Имя</label><input type="text" data-name="${e.id}" value="${escapeHtml(e.full_name)}"></div>
             <div class="field" style="margin-bottom:0;"><label>Должность</label>
               <select data-position="${e.id}">
                 ${['Мойщик','Химчист','Администратор'].map(p => `<option ${p===e.position?'selected':''}>${p}</option>`).join('')}
@@ -396,7 +406,7 @@
       listEl.innerHTML = d.employees.length ? d.employees.map(e => `
         <div class="ranking-row">
           <span></span>
-          <div><div class="ranking-name">${e.full_name}</div><div class="ranking-count">${e.jobs_count} заказов${e.guarantee_applied ? ' · доплата до минимума' : ''}</div></div>
+          <div><div class="ranking-name">${escapeHtml(e.full_name)}</div><div class="ranking-count">${e.jobs_count} заказов${e.guarantee_applied ? ' · доплата до минимума' : ''}</div></div>
           <span></span>
           <span class="ranking-revenue">${Math.round(e.final_payout).toLocaleString('ru-RU')} ₽</span>
         </div>`).join('') : '<p class="text-muted" style="font-size:13.5px;">В этот день никто не работал.</p>';

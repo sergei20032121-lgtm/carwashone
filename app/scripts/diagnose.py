@@ -44,7 +44,7 @@ else:
 print(f"\nВсего кодов подтверждения (OTP) когда-либо создано: {db.query(OTPCode).count()}")
 last_otp = db.query(OTPCode).order_by(OTPCode.id.desc()).first()
 if last_otp:
-    print(f"Последний код: телефон={last_otp.phone} код={last_otp.code} "
+    print(f"Последний код: телефон={last_otp.phone} код=*** "
           f"использован={last_otp.is_used} истёк={last_otp.expires_at}")
 
 db.close()

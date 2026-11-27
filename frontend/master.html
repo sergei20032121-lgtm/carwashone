@@ -147,7 +147,7 @@
   });
   document.getElementById('passwordInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
   document.getElementById('refreshBtn').addEventListener('click', loadJobs);
-  document.getElementById('logoutBtn').addEventListener('click', () => { clearAuth(); location.reload(); });
+  document.getElementById('logoutBtn').addEventListener('click', async () => { await logoutSession(); location.reload(); });
   if (['master','admin'].includes(getAuthRole()) && getAuthToken()) openWork();
 </script>
 </body>

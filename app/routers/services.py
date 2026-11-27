@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Service, ServiceCategory
-from app.schemas import ServiceOut, ServiceCreate
+from app.schemas import ServiceOut, AdminServiceOut, ServiceCreate
 from app.dependencies import require_admin
 
 router = APIRouter(prefix="/services", tags=["Услуги"])
@@ -22,6 +22,21 @@ def list_services(
     return q.order_by(Service.sort_order).all()
 
 
+@router.get(
+    "/admin",
+    response_model=List[AdminServiceOut],
+    dependencies=[Depends(require_admin)],
+    summary="Все активные услуги с % зарплаты (админ)",
+)
+def list_admin_services(db: Session = Depends(get_db)):
+    return (
+        db.query(Service)
+        .filter(Service.is_active == True)  # noqa: E712
+        .order_by(Service.category, Service.sort_order)
+        .all()
+    )
+
+
 @router.get("/{service_id}", response_model=ServiceOut)
 def get_service(service_id: int, db: Session = Depends(get_db)):
     service = db.query(Service).get(service_id)
@@ -30,7 +45,7 @@ def get_service(service_id: int, db: Session = Depends(get_db)):
     return service
 
 
-@router.post("", response_model=ServiceOut, dependencies=[Depends(require_admin)], summary="Создать услугу (админ)")
+@router.post("", response_model=AdminServiceOut, dependencies=[Depends(require_admin)], summary="Создать услугу (админ)")
 def create_service(data: ServiceCreate, db: Session = Depends(get_db)):
     service = Service(**data.model_dump())
     db.add(service)
@@ -39,7 +54,7 @@ def create_service(data: ServiceCreate, db: Session = Depends(get_db)):
     return service
 
 
-@router.patch("/{service_id}", response_model=ServiceOut, dependencies=[Depends(require_admin)])
+@router.patch("/{service_id}", response_model=AdminServiceOut, dependencies=[Depends(require_admin)])
 def update_service(service_id: int, data: ServiceCreate, db: Session = Depends(get_db)):
     service = db.query(Service).get(service_id)
     if not service:

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_staff, require_staff_read
+from app.dependencies import require_admin, require_manager_or_admin
 from app.models import Booking, BookingStatus, DryCleaningOrder, WalkInOrder, AuditLog, User
 from app.schemas import PaymentOrderOut, PaymentSummaryOut, PaymentUpdate
 
@@ -53,7 +53,7 @@ def _payment_row(order_type: str, order) -> PaymentOrderOut:
     )
 
 
-@router.get("", response_model=PaymentSummaryOut, dependencies=[Depends(require_staff_read)])
+@router.get("", response_model=PaymentSummaryOut, dependencies=[Depends(require_manager_or_admin)])
 def payment_summary(day: date, db: Session = Depends(get_db)):
     bookings = db.query(Booking).filter(
         Booking.scheduled_at >= datetime.combine(day, time.min),
@@ -89,7 +89,7 @@ def update_payment(
     order_type: Literal["booking", "walk_in", "dry_cleaning"],
     order_id: int,
     data: PaymentUpdate,
-    actor: User = Depends(require_staff),
+    actor: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     model = {"booking": Booking, "walk_in": WalkInOrder, "dry_cleaning": DryCleaningOrder}[order_type]

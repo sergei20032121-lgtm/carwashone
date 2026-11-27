@@ -14,20 +14,21 @@ from app.schemas import (
     StatsSummary, ManagerDashboard, EmployeeRankingItem,
     ClientSearchResult, TimelineEvent, AuditLogOut, BusinessSettingsOut, BusinessSettingsUpdate,
 )
-from app.dependencies import require_staff, require_admin, require_manager_or_admin
+from app.dependencies import require_admin, require_manager_or_admin
 from app import payroll
 from app.schemas import DailyPayrollOut, WeeklyPayrollOut
+from app.utils import business_today
 
 router = APIRouter(prefix="/admin", tags=["Статистика (админ)"])
 
 
-@router.get("/stats/summary", response_model=StatsSummary, dependencies=[Depends(require_staff)])
+@router.get("/stats/summary", response_model=StatsSummary, dependencies=[Depends(require_admin)])
 def summary(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
     db: Session = Depends(get_db),
 ):
-    date_to = date_to or date.today()
+    date_to = date_to or business_today()
     date_from = date_from or (date_to - timedelta(days=30))
 
     wash_q = db.query(Booking).filter(
@@ -81,6 +82,7 @@ def _period_totals(db: Session, date_from: date, date_to: date):
     payouts = (
         sum(o.employee_payout or 0 for o in walk_in_orders)
         + sum(o.employee_payout or 0 for o in dry_orders)
+        + sum(b.employee_payout or 0 for b in bookings)
     )
     orders_count = len(walk_in_orders) + len(dry_orders) + len(bookings)
 
@@ -103,14 +105,14 @@ def manager_dashboard(
     date_to: Optional[date] = None,
     db: Session = Depends(get_db),
 ):
-    date_to = date_to or date.today()
+    today_dt = business_today()
+    date_to = date_to or today_dt
     date_from = date_from or (date_to - timedelta(days=30))
 
     totals = _period_totals(db, date_from, date_to)
     avg_check = totals["revenue_total"] / totals["orders_count"] if totals["orders_count"] else 0
 
     # цена программы лояльности — оценка: сколько "подарили" скидками 50%/100% за период.
-    # Считаем от текущей цены услуги (историю цены на момент скидки не храним, это оценка).
     stamps = (
         db.query(PineappleStampLog)
         .filter(
@@ -122,9 +124,18 @@ def manager_dashboard(
     )
     loyalty_cost = 0.0
     for s in stamps:
-        booking = db.query(Booking).get(s.booking_id) if s.booking_id else None
-        service = db.query(Service).get(booking.service_id) if booking else None
-        base_price = service.price_from if service else 0
+        base_price = 0.0
+        if s.booking_id:
+            booking = db.query(Booking).get(s.booking_id)
+            service = db.query(Service).get(booking.service_id) if booking else None
+            base_price = service.price_from if service else 0.0
+        elif s.walk_in_order_id:
+            walk_in = db.query(WalkInOrder).get(s.walk_in_order_id)
+            service = db.query(Service).get(walk_in.service_id) if (walk_in and walk_in.service_id) else None
+            if service:
+                base_price = service.price_from
+            elif walk_in and walk_in.amount and s.discount_applied_pct < 100:
+                base_price = walk_in.amount / (1 - s.discount_applied_pct / 100)
         loyalty_cost += base_price * (s.discount_applied_pct / 100)
 
     # рейтинг сотрудников по walk-in + химчистке (где employee_id проставлен)
@@ -153,8 +164,8 @@ def manager_dashboard(
     business = db.query(BusinessSettings).first()
     target = business.monthly_revenue_target if business else 0
     # прогресс считаем от выручки текущего календарного месяца, а не произвольного периода
-    month_start = date.today().replace(day=1)
-    month_totals = _period_totals(db, month_start, date.today())
+    month_start = today_dt.replace(day=1)
+    month_totals = _period_totals(db, month_start, today_dt)
     progress_pct = (month_totals["revenue_total"] / target * 100) if target else 0
 
     return ManagerDashboard(
@@ -222,7 +233,7 @@ def payroll_weekly(date_from: date, date_to: date, db: Session = Depends(get_db)
 
 @router.get(
     "/search", response_model=ClientSearchResult,
-    dependencies=[Depends(require_staff)],
+    dependencies=[Depends(require_admin)],
     summary="Найти клиента по телефону — записи, разовые заказы и химчистка одним списком",
 )
 def search_client(phone: str, db: Session = Depends(get_db)):

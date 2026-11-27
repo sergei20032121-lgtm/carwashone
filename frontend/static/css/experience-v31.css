@@ -1,0 +1,752 @@
+/* ==========================================================================
+   CarWashOne Experience v31 — Midnight JDM Detailing Studio
+   Слой поверх theme.css и bundle-v1.css: единая типографика, мобильный UX,
+   интерактивная мойка Mark II, X-Ray диагностика авто и 3D-карта лояльности.
+   ========================================================================== */
+
+:root {
+  --exp-bg: #060a0e;
+  --exp-surface: rgba(11, 17, 24, 0.84);
+  --exp-surface-solid: #0d141c;
+  --exp-border: rgba(255, 255, 255, 0.13);
+  --exp-aqua: #3be8df;
+  --exp-pineapple: #2bf2a2;
+  --exp-red: #f04432;
+  --exp-gold: #f5b942;
+  --exp-text: #f3f7fa;
+  --exp-muted: #9aa8b4;
+}
+
+/* ---------- Единая типографика без конфликта Georgia / Spectral ---------- */
+.hero h1 em,
+.care-result h3,
+.ritual-copy h2 em,
+.ritual-stage h3,
+.finale-copy h2 em {
+  font-family: 'Oswald', sans-serif !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Навигация и мобильный доступ ---------- */
+.nav-mobile-cabinet {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 232, 223, 0.35);
+  background: rgba(59, 232, 223, 0.1);
+  color: #dffcf9;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-mobile-cabinet:hover {
+  background: rgba(59, 232, 223, 0.2);
+}
+
+@media (max-width: 980px) {
+  .nav-mobile-cabinet {
+    display: inline-flex;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .nav .wrap {
+    gap: 10px;
+  }
+  .mobile-actions {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  .gis-rating {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: auto;
+    padding-left: 8px;
+  }
+  .gis-rating b {
+    font-size: 16px;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .gis-rating span {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .finale-bottom {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    text-align: left;
+  }
+  .finale-bottom > span.legal-links {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11.5px;
+  }
+  .finale-bottom > span.legal-links a {
+    color: #9aa8b4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .finale-bottom > a {
+    justify-self: start !important;
+  }
+}
+
+/* ---------- Ночной режим Перми и Weather HUD ---------- */
+body.perm-night .hero::before {
+  filter: brightness(0.92) contrast(1.06) saturate(1.08);
+}
+
+/* Weather & Cleanliness Index HUD */
+.weather-hud {
+  margin: 0 0 18px;
+  max-width: 580px;
+  background: rgba(7, 13, 18, 0.76);
+  border: 1px solid rgba(59, 232, 223, 0.24);
+  border-radius: 16px;
+  padding: 14px 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+}
+.weather-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--exp-aqua);
+  letter-spacing: 0.03em;
+}
+.weather-index-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: #d6e2ea;
+}
+.weather-index-bar {
+  width: 68px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.weather-index-bar i {
+  display: block;
+  height: 100%;
+  width: 60%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f04432, #f5b942, #2bf2a2);
+  transition: width 0.5s ease;
+}
+.weather-hud-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.weather-hud-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.weather-hud-copy b {
+  display: block;
+  font-size: 14px;
+  color: #fff;
+  margin-bottom: 3px;
+}
+.weather-hud-copy p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #b7c3cd;
+  margin: 0 0 6px;
+}
+.weather-box-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  color: #8cece4;
+}
+.weather-box-status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--exp-pineapple);
+  box-shadow: 0 0 8px var(--exp-pineapple);
+}
+.weather-box-status.closed .dot {
+  background: var(--exp-gold);
+  box-shadow: 0 0 8px var(--exp-gold);
+}
+.weather-action-btn {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 232, 223, 0.42);
+  background: rgba(59, 232, 223, 0.14);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.weather-action-btn:hover {
+  background: var(--exp-aqua);
+  color: #061316;
+}
+
+@media (max-width: 560px) {
+  .weather-hud {
+    padding: 12px 13px;
+  }
+  .weather-action-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ---------- Диагностика авто «Тапни, где болит» + переключатель режима ---------- */
+.care-picker-wrap {
+  width: min(1480px, 100%);
+  margin: auto;
+  padding-top: 34px;
+}
+.pick-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.pick-mode-bar .kicker {
+  color: var(--exp-aqua);
+  margin: 0;
+}
+.pick-mode-bar .kicker::before {
+  background: var(--exp-aqua);
+}
+.pick-mode-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.pick-mode-tabs button {
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #b7c3cd;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pick-mode-tabs button.active {
+  background: var(--exp-aqua);
+  color: #061417;
+}
+@media (max-width: 560px) {
+  .care-picker-wrap {
+    padding: 24px 16px 0;
+  }
+}
+
+.diag-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.diag-stage {
+  background: radial-gradient(circle at 50% 35%, #11222b 0%, #070b10 80%);
+  border: 1px solid rgba(59, 232, 223, 0.22);
+  border-radius: 20px;
+  padding: 20px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.diag-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.diag-stage-head h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 24px;
+  text-transform: uppercase;
+  margin: 0;
+  color: #fff;
+}
+.diag-view-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+.diag-view-tabs button {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b7c3cd;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.diag-view-tabs button.active {
+  background: var(--exp-aqua);
+  border-color: var(--exp-aqua);
+  color: #061417;
+}
+
+.diag-blueprint {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px dashed rgba(59, 232, 223, 0.22);
+  background:
+    linear-gradient(rgba(59, 232, 223, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(59, 232, 223, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    rgba(4, 8, 12, 0.65);
+  overflow: hidden;
+}
+.diag-blueprint svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.diag-pin {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 232, 223, 0.55);
+  background: rgba(8, 14, 20, 0.9);
+  color: #eff6fa;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  transition: transform 0.16s, background 0.18s, border-color 0.18s;
+}
+.diag-pin::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--exp-aqua);
+  box-shadow: 0 0 0 4px rgba(59, 232, 223, 0.22);
+  flex-shrink: 0;
+}
+.diag-pin:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+.diag-pin.active {
+  background: var(--exp-red);
+  border-color: #ff7c6e;
+  color: #fff;
+}
+.diag-pin.active::before {
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+}
+.diag-pin-list-mobile {
+  display: none;
+}
+
+.diag-recipe {
+  background: #0b1118;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.diag-recipe small {
+  font-family: 'Space Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--exp-aqua);
+}
+.diag-recipe h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 28px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  margin: 0;
+  color: #fff;
+}
+.diag-vehicle-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.diag-vehicle-row button {
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b7c3cd;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.diag-vehicle-row button.active {
+  background: rgba(59, 232, 223, 0.18);
+  border-color: var(--exp-aqua);
+  color: #fff;
+}
+.diag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.diag-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(240, 68, 50, 0.18);
+  border: 1px solid rgba(240, 68, 50, 0.45);
+  color: #ffb8b0;
+}
+.diag-matched-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diag-matched-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+.diag-matched-list li span {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  color: var(--exp-aqua);
+  white-space: nowrap;
+}
+.diag-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.15);
+}
+.diag-price-row b {
+  font-family: 'Space Mono', monospace;
+  font-size: 24px;
+  color: #fff;
+}
+.diag-loyalty-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(43, 242, 162, 0.16);
+  color: var(--exp-pineapple);
+}
+
+@media (max-width: 900px) {
+  .diag-shell {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .diag-pin {
+    display: none;
+  }
+  .diag-pin-list-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .diag-pin-list-mobile button {
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 232, 223, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #eff6fa;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .diag-pin-list-mobile button.active {
+    background: var(--exp-red);
+    border-color: var(--exp-red);
+    color: #fff;
+  }
+}
+
+/* ---------- Переключатель класса кузова в основном каталоге ---------- */
+.catalog-vehicle-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--washi-card);
+  border: 1px solid var(--line);
+}
+.catalog-vehicle-bar button {
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.catalog-vehicle-bar button.active {
+  background: #0b1118;
+  color: #fff;
+}
+
+/* ---------- 3D Голографическая Клубная Карта (index.html + cabinet.html) ---------- */
+.holo-card-scene {
+  perspective: 1100px;
+}
+.holo-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: 22px;
+  padding: 28px;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(59, 232, 223, 0.22), transparent 46%),
+    radial-gradient(circle at calc(100% - var(--mx)) calc(100% - var(--my)), rgba(245, 185, 66, 0.14), transparent 50%),
+    linear-gradient(135deg, #0b131b 0%, #070b10 55%, #0c1a22 100%);
+  border: 1px solid rgba(59, 232, 223, 0.34);
+  box-shadow: 0 28px 65px -24px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  color: #fff;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  overflow: hidden;
+}
+.holo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 48%, transparent 65%);
+  opacity: 0.55;
+}
+.holo-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 1;
+}
+.holo-brand-chip {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--exp-aqua);
+  margin-bottom: 4px;
+}
+.holo-holder-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 24px;
+  line-height: 1.08;
+  color: #fff;
+}
+.holo-holder-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.holo-plate {
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f4f7f9;
+}
+.holo-fresh-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(43, 242, 162, 0.16);
+  color: var(--exp-pineapple);
+}
+.holo-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid rgba(59, 232, 223, 0.42);
+  background: rgba(6, 12, 16, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 0 24px rgba(43, 242, 162, 0.24);
+  flex-shrink: 0;
+}
+.holo-card .xp-bar-track {
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  z-index: 1;
+}
+.holo-card .xp-bar-label {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+.holo-card .punch-card {
+  position: relative;
+  z-index: 1;
+}
+.holo-card .punch-slot {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #cbd5de;
+}
+.holo-card .punch-slot.filled {
+  background: rgba(43, 242, 162, 0.16);
+  border-color: var(--exp-pineapple);
+  color: var(--exp-pineapple);
+}
+.holo-card .punch-slot.reward-50,
+.holo-card .punch-slot.reward-100 {
+  border-color: rgba(245, 185, 66, 0.55);
+  color: var(--exp-gold);
+}
+.holo-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  position: relative;
+  z-index: 1;
+}
+.holo-story-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 232, 223, 0.48);
+  background: rgba(59, 232, 223, 0.14);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.holo-story-btn:hover {
+  background: var(--exp-aqua);
+  color: #061417;
+}
+@media (max-width: 560px) {
+  .holo-card {
+    padding: 18px 16px;
+  }
+}
+
+/* ---------- Виджет записи: сводка выбора перед SMS + контраст ---------- */
+.booking-summary-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(59, 232, 223, 0.1);
+  border: 1px solid rgba(59, 232, 223, 0.34);
+  margin-bottom: 14px;
+  font-size: 12.5px;
+}
+.booking-summary-pill b {
+  display: block;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.booking-summary-pill span {
+  color: #9beee9;
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+}
+.booking-summary-edit {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.booking-summary-edit:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#stepBooking.complete > #continueBookingBtn {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-card {
+    transform: none !important;
+  }
+}

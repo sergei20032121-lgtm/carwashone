@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 from app.config import settings
@@ -6,6 +6,16 @@ from app.config import settings
 connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
 engine = create_engine(settings.database_url, connect_args=connect_args)
+
+if settings.database_url.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def _configure_sqlite_pragmas(dbapi_connection, _connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=5000")
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
@@ -14,9 +24,15 @@ Base = declarative_base()
 def ensure_compatible_schema():
     """Добавляет новые необязательные CRM-поля в существующую БД без пересоздания таблиц."""
     additions = {
+        "users": {
+            "token_version": "INTEGER DEFAULT 1",
+            "certificate_balance": "FLOAT DEFAULT 0",
+            "referral_rewarded": "BOOLEAN DEFAULT 0",
+        },
         "otp_codes": {
             "consent_at": "DATETIME",
             "consent_policy_version": "VARCHAR(20)",
+            "failed_attempts": "INTEGER DEFAULT 0",
         },
         "services": {
             "price_negotiable": "BOOLEAN DEFAULT 0",

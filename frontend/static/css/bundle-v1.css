@@ -58,7 +58,7 @@ body.booking-open .booking-backdrop{opacity:1;visibility:visible}
 .service-card .service-icon{border-radius:50%}.service-card .loyalty-mark{font-size:9px;font-weight:800;color:#0d7774;background:rgba(97,229,223,.25);padding:5px 7px;margin-left:auto}
 .service-card .service-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px}
 .service-card .service-meta .price{font-size:clamp(15px,1.3vw,19px);line-height:1.25;overflow-wrap:normal;word-break:normal}
-.service-book-btn{border:0;background:transparent;color:var(--ink-soft-2);font-size:11px;white-space:nowrap;padding:3px 0;cursor:pointer}
+.service-book-btn{border:0;background:transparent;color:var(--ink-soft-2);font-size:11px;white-space:nowrap;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
 .service-card.featured .service-book-btn,.dry-section .service-book-btn{color:#829398}
 .service-book-btn:hover{color:var(--v2-red)!important}
 .dry-section{background:var(--v2-ink)!important;padding:110px 0}

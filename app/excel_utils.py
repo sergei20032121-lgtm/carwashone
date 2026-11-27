@@ -18,6 +18,11 @@ from typing import List
 import openpyxl
 from openpyxl.utils import get_column_letter
 
+from app.utils import sanitize_spreadsheet_cell
+
+MAX_IMPORT_BYTES = 10 * 1024 * 1024
+MAX_IMPORT_ROWS = 20_000
+
 WALKIN_HEADERS = [
     "Дата", "Время (текст)", "Услуга", "Доп. услуга",
     "Марка авто", "Сумма", "Контакт", "ID сотрудника",
@@ -42,12 +47,12 @@ def export_walkin_xlsx(orders: List) -> io.BytesIO:
     for o in orders:
         ws.append([
             o.order_date.isoformat() if o.order_date else "",
-            o.time_note or "",
-            o.service_name_raw or "",
-            o.extra_service or "",
-            o.car_model or "",
+            sanitize_spreadsheet_cell(o.time_note or ""),
+            sanitize_spreadsheet_cell(o.service_name_raw or ""),
+            sanitize_spreadsheet_cell(o.extra_service or ""),
+            sanitize_spreadsheet_cell(o.car_model or ""),
             o.amount or 0,
-            o.contact_name or "",
+            sanitize_spreadsheet_cell(o.contact_name or ""),
             o.employee_id or "",
         ])
     _autofit(ws)
@@ -65,9 +70,9 @@ def export_drycleaning_xlsx(orders: List) -> io.BytesIO:
     for o in orders:
         ws.append([
             o.order_date.isoformat() if o.order_date else "",
-            o.car_model or "",
-            o.works_description or "",
-            o.phone or "",
+            sanitize_spreadsheet_cell(o.car_model or ""),
+            sanitize_spreadsheet_cell(o.works_description or ""),
+            sanitize_spreadsheet_cell(o.phone or ""),
             o.amount or 0,
             o.employee_payout or "",
             o.employee_id or "",
@@ -153,86 +158,100 @@ def _build_column_map(header_row, aliases: dict, required: list, required_labels
 
 
 def parse_walkin_xlsx(file_bytes: bytes) -> List[dict]:
-    wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
-    ws = wb.active
-    rows_iter = ws.iter_rows(values_only=True)
-    header_row = next(rows_iter, None)
-    if not header_row:
-        raise ValueError("файл пустой")
+    if len(file_bytes) > MAX_IMPORT_BYTES:
+        raise ValueError("Файл слишком большой (максимум 10 МБ)")
+    wb = openpyxl.load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True)
+    try:
+        ws = wb.active
+        rows_iter = ws.iter_rows(values_only=True)
+        header_row = next(rows_iter, None)
+        if not header_row:
+            raise ValueError("файл пустой")
 
-    col_map = _build_column_map(
-        header_row, _WALKIN_ALIASES, _WALKIN_REQUIRED,
-        {"service_name_raw": "Услуга", "amount": "Сумма"},
-    )
+        col_map = _build_column_map(
+            header_row, _WALKIN_ALIASES, _WALKIN_REQUIRED,
+            {"service_name_raw": "Услуга", "amount": "Сумма"},
+        )
 
-    rows = []
-    for line_num, row in enumerate(rows_iter, start=2):
-        values = {field: row[i] if i < len(row) else None for i, field in col_map.items()}
-        service = values.get("service_name_raw")
-        amount = values.get("amount")
-        if not service and amount in (None, ""):
-            continue  # пустая строка — пропускаем молча
-        if not service or amount in (None, ""):
-            raise ValueError(f"строка {line_num}: не заполнены обязательные поля (Услуга/Сумма)")
-        try:
-            amount_val = float(amount)
-        except (TypeError, ValueError):
-            raise ValueError(f"строка {line_num}: в колонке 'Сумма' не число ({amount!r})")
+        rows = []
+        for line_num, row in enumerate(rows_iter, start=2):
+            if len(rows) >= MAX_IMPORT_ROWS:
+                raise ValueError(f"Слишком много строк (максимум {MAX_IMPORT_ROWS})")
+            values = {field: row[i] if i < len(row) else None for i, field in col_map.items()}
+            service = values.get("service_name_raw")
+            amount = values.get("amount")
+            if not service and amount in (None, ""):
+                continue  # пустая строка — пропускаем молча
+            if not service or amount in (None, ""):
+                raise ValueError(f"строка {line_num}: не заполнены обязательные поля (Услуга/Сумма)")
+            try:
+                amount_val = float(amount)
+            except (TypeError, ValueError):
+                raise ValueError(f"строка {line_num}: в колонке 'Сумма' не число ({amount!r})")
 
-        employee_id = values.get("employee_id")
-        rows.append({
-            "order_date": _parse_date(values.get("order_date")) if values.get("order_date") else date.today(),
-            "time_note": str(values["time_note"]) if values.get("time_note") else None,
-            "service_name_raw": str(service),
-            "extra_service": str(values["extra_service"]) if values.get("extra_service") else None,
-            "car_model": str(values["car_model"]) if values.get("car_model") else None,
-            "amount": amount_val,
-            "contact_name": str(values["contact_name"]) if values.get("contact_name") else None,
-            "employee_id": int(employee_id) if employee_id not in (None, "") else None,
-        })
-    return rows
+            employee_id = values.get("employee_id")
+            rows.append({
+                "order_date": _parse_date(values.get("order_date")) if values.get("order_date") else date.today(),
+                "time_note": str(values["time_note"]) if values.get("time_note") else None,
+                "service_name_raw": str(service),
+                "extra_service": str(values["extra_service"]) if values.get("extra_service") else None,
+                "car_model": str(values["car_model"]) if values.get("car_model") else None,
+                "amount": amount_val,
+                "contact_name": str(values["contact_name"]) if values.get("contact_name") else None,
+                "employee_id": int(employee_id) if employee_id not in (None, "") else None,
+            })
+        return rows
+    finally:
+        wb.close()
 
 
 def parse_drycleaning_xlsx(file_bytes: bytes) -> List[dict]:
-    wb = openpyxl.load_workbook(io.BytesIO(file_bytes), data_only=True)
-    ws = wb.active
-    rows_iter = ws.iter_rows(values_only=True)
-    header_row = next(rows_iter, None)
-    if not header_row:
-        raise ValueError("файл пустой")
+    if len(file_bytes) > MAX_IMPORT_BYTES:
+        raise ValueError("Файл слишком большой (максимум 10 МБ)")
+    wb = openpyxl.load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True)
+    try:
+        ws = wb.active
+        rows_iter = ws.iter_rows(values_only=True)
+        header_row = next(rows_iter, None)
+        if not header_row:
+            raise ValueError("файл пустой")
 
-    col_map = _build_column_map(
-        header_row, _DRYCLEANING_ALIASES, _DRYCLEANING_REQUIRED,
-        {"car_model": "Марка авто", "works_description": "Работы", "amount": "Сумма"},
-    )
+        col_map = _build_column_map(
+            header_row, _DRYCLEANING_ALIASES, _DRYCLEANING_REQUIRED,
+            {"car_model": "Марка авто", "works_description": "Работы", "amount": "Сумма"},
+        )
 
-    rows = []
-    for line_num, row in enumerate(rows_iter, start=2):
-        values = {field: row[i] if i < len(row) else None for i, field in col_map.items()}
-        car = values.get("car_model")
-        works = values.get("works_description")
-        amount = values.get("amount")
-        if not car and not works and amount in (None, ""):
-            continue
-        if not car or amount in (None, ""):
-            continue  # неполная историческая строка (нет марки или суммы вообще) — молча пропускаем
-        try:
-            amount_val = float(amount)
-        except (TypeError, ValueError):
-            raise ValueError(f"строка {line_num}: в колонке 'Сумма' указано не число ({amount!r})")
+        rows = []
+        for line_num, row in enumerate(rows_iter, start=2):
+            if len(rows) >= MAX_IMPORT_ROWS:
+                raise ValueError(f"Слишком много строк (максимум {MAX_IMPORT_ROWS})")
+            values = {field: row[i] if i < len(row) else None for i, field in col_map.items()}
+            car = values.get("car_model")
+            works = values.get("works_description")
+            amount = values.get("amount")
+            if not car and not works and amount in (None, ""):
+                continue
+            if not car or amount in (None, ""):
+                continue  # неполная историческая строка (нет марки или суммы вообще) — молча пропускаем
+            try:
+                amount_val = float(amount)
+            except (TypeError, ValueError):
+                raise ValueError(f"строка {line_num}: в колонке 'Сумма' указано не число ({amount!r})")
 
-        payout = values.get("employee_payout")
-        employee_id = values.get("employee_id")
-        rows.append({
-            "order_date": _parse_date(values.get("order_date")) if values.get("order_date") else date.today(),
-            "car_model": str(car),
-            "works_description": str(works) if works else "Без описания",
-            "phone": str(values["phone"]) if values.get("phone") else None,
-            "amount": amount_val,
-            "employee_payout": float(payout) if payout not in (None, "") else None,
-            "employee_id": int(employee_id) if employee_id not in (None, "") else None,
-        })
-    return rows
+            payout = values.get("employee_payout")
+            employee_id = values.get("employee_id")
+            rows.append({
+                "order_date": _parse_date(values.get("order_date")) if values.get("order_date") else date.today(),
+                "car_model": str(car),
+                "works_description": str(works) if works else "Без описания",
+                "phone": str(values["phone"]) if values.get("phone") else None,
+                "amount": amount_val,
+                "employee_payout": float(payout) if payout not in (None, "") else None,
+                "employee_id": int(employee_id) if employee_id not in (None, "") else None,
+            })
+        return rows
+    finally:
+        wb.close()
 
 
 # ---------------------------------------------------------------------------

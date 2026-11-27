@@ -19,13 +19,18 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def generate_otp_code() -> str:
-    return f"{secrets.randbelow(10_000):04d}"
+    return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def create_access_token(subject: str, role: str, expires_minutes: Optional[int] = None) -> str:
+def create_access_token(
+    subject: str,
+    role: str,
+    token_version: int = 1,
+    expires_minutes: Optional[int] = None,
+) -> str:
     # itsdangerous сам подписывает и умеет проверять "возраст" токена (max_age при decode),
     # поэтому срок жизни не кладём внутрь payload, а передаём при проверке.
-    return _serializer.dumps({"sub": subject, "role": role})
+    return _serializer.dumps({"sub": subject, "role": role, "tv": token_version})
 
 
 def decode_access_token(token: str, expires_minutes: Optional[int] = None) -> Optional[dict]:

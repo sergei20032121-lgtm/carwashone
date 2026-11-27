@@ -1,27 +1,40 @@
-const CACHE = 'carwash-one-v28';
+const CACHE = 'carwash-one-v34';
 const STATIC_ASSETS = [
   '/site/',
+  '/site/cabinet.html',
   '/site/static/css/theme.css',
-  '/site/static/css/site-v2.css',
-  '/site/static/css/interactions-v9.css',
-  '/site/static/css/hero-inspection-v15.css',
+  '/site/static/css/bundle-v1.css',
+  '/site/static/css/experience-v31.css',
+  '/site/static/css/jdm-atelier-v32.css',
+  '/site/static/css/manga-comic-v33.css',
   '/site/static/css/crm-v18.css',
   '/site/static/css/manager-v18.css',
   '/site/static/css/schedule-v19.css',
   '/site/static/css/payments-v20.css',
-  '/site/static/css/finale-v22.css',
-  '/site/static/css/visual-v23.css',
-  '/site/static/css/mobile-v27.css',
+  '/site/static/css/communications-v30.css',
   '/site/static/js/api.js',
   '/site/static/js/interactions-v9.js',
   '/site/static/js/hero-inspection-v15.js',
+  '/site/static/js/experience-v31.js',
+  '/site/static/js/jdm-atelier-v32.js',
+  '/site/static/js/manga-comic-v33.js',
   '/site/static/img/logo.png',
-  '/site/static/img/hero-markii-premium.jpg',
-  '/site/static/img/car-body-mask.svg'
+  '/site/static/img/art/hero-markii-bay.jpg',
+  '/site/static/img/art/ritual-macro.jpg',
+  '/site/static/img/art/finale-rear-159.jpg',
+  '/site/static/img/manga/manga-hero-splash.jpg',
+  '/site/static/img/manga/manga-side-profile.jpg',
+  '/site/static/img/manga/manga-interior-cockpit.jpg',
+  '/site/static/img/manga/manga-ritual-foam.jpg',
+  '/site/static/img/manga/manga-finale-night.jpg',
+  '/site/static/img/manga/manga-master-avatar.jpg',
+  '/site/static/img/manga/manga-3panel-strip.jpg'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(STATIC_ASSETS)).catch(() => {}).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -38,18 +51,29 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/site/static/')) {
+  const isCodeAsset = url.pathname.startsWith('/site/static/css/') || url.pathname.startsWith('/site/static/js/');
+  if (isCodeAsset || (request.mode === 'navigate' && url.pathname.startsWith('/site/'))) {
     event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
+      fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
         return response;
-      }))
+      }).catch(() => caches.match(request).then(cached => cached || caches.match('/site/')))
     );
     return;
   }
 
-  if (request.mode === 'navigate' && url.pathname.startsWith('/site/')) {
-    event.respondWith(fetch(request).catch(() => caches.match('/site/')));
+  if (url.pathname.startsWith('/site/static/')) {
+    event.respondWith(
+      caches.match(request).then(cached => cached || fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }))
+    );
   }
 });

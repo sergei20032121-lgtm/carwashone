@@ -28,13 +28,23 @@ class Settings(BaseSettings):
     vk_access_token: str = ""
 
     admin_phone: str = "+79990000000"
-    # В тестовом режиме seed каждый раз восстанавливает понятные демо-доступы.
-    # На продакшене обязательно задайте TEST_MODE=false и собственные пароли.
-    test_mode: bool = True
+    # В тестовом режиме seed каждый раз восстанавливает демо-доступы.
+    # По умолчанию выключено: для локальной разработки включите TEST_MODE=true в .env.
+    test_mode: bool = False
     admin_password: str = "admin"
     manager_password: str = "manager"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    def validate_production_safety(self) -> None:
+        if self.test_mode:
+            return
+        insecure_keys = {"", "change-me", "change-me-to-a-long-random-string"}
+        if self.secret_key.strip() in insecure_keys or len(self.secret_key.strip()) < 24:
+            raise RuntimeError(
+                "Небезопасная конфигурация: при TEST_MODE=false задайте уникальный SECRET_KEY "
+                "длиной не менее 24 символов в .env или переменных окружения."
+            )
 
 
 settings = Settings()

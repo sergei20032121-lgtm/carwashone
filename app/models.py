@@ -71,6 +71,9 @@ class User(Base):
     # --- реферальная программа ---
     referral_code = Column(String(12), unique=True, index=True, nullable=True)
     referred_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    referral_rewarded = Column(Boolean, default=False)
+    certificate_balance = Column(Float, default=0)
+    token_version = Column(Integer, default=1)
 
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -124,6 +127,7 @@ class OTPCode(Base):
     code = Column(String(6), nullable=False)
     expires_at = Column(DateTime, nullable=False)
     is_used = Column(Boolean, default=False)
+    failed_attempts = Column(Integer, default=0)
     consent_at = Column(DateTime, nullable=True)
     consent_policy_version = Column(String(20), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)

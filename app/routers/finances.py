@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_admin, require_staff, require_staff_read
+from app.dependencies import require_admin, require_manager_or_admin
 from app.models import AuditLog, DayClosure, Expense, User
 from app.routers.payments import payment_summary
 from app.schemas import (
@@ -52,7 +52,7 @@ def _closure_out(closure: DayClosure, expected: dict[str, float]) -> DayClosureO
     )
 
 
-@router.get("/day", response_model=FinanceDayOut, dependencies=[Depends(require_staff_read)])
+@router.get("/day", response_model=FinanceDayOut, dependencies=[Depends(require_manager_or_admin)])
 def finance_day(day: date, db: Session = Depends(get_db)):
     payments = payment_summary(day=day, db=db)
     expenses = db.query(Expense).filter(Expense.expense_date == day).order_by(Expense.created_at.desc()).all()
@@ -78,7 +78,7 @@ def finance_day(day: date, db: Session = Depends(get_db)):
 
 
 @router.post("/expenses", response_model=ExpenseOut)
-def create_expense(data: ExpenseCreate, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def create_expense(data: ExpenseCreate, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     if data.payment_method not in METHODS:
         raise HTTPException(400, "Неизвестный способ оплаты расхода")
     expense = Expense(**data.model_dump(), created_by_user_id=actor.id)

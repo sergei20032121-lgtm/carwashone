@@ -12,6 +12,7 @@ from app.dependencies import get_current_user, require_staff
 from app.loyalty import register_wash, price_with_discount, calc_employee_payout
 from app.payroll import get_business_settings
 from app.config import settings as app_settings
+from app.utils import business_now, business_today
 
 router = APIRouter(prefix="/bookings", tags=["Запись на мойку"])
 
@@ -30,9 +31,9 @@ def create_booking(
     if scheduled_at.tzinfo is not None:
         scheduled_at = scheduled_at.astimezone(ZoneInfo(app_settings.business_timezone)).replace(tzinfo=None)
 
-    business_now = datetime.now(ZoneInfo(app_settings.business_timezone)).replace(tzinfo=None)
-    business_today = business_now.date()
-    if scheduled_at <= business_now:
+    business_now_dt = business_now()
+    business_today_dt = business_now_dt.date()
+    if scheduled_at <= business_now_dt:
         raise HTTPException(400, "Нельзя записаться на прошедшее время")
     if scheduled_at.time() < time(9, 0) or scheduled_at.time() >= time(21, 0):
         raise HTTPException(400, "Онлайн-запись доступна с 09:00 до 21:00")
@@ -50,7 +51,7 @@ def create_booking(
     # дальше по ТЗ "обговаривается по телефону". Персонал (админ/мойщик) это ограничение не касается.
     if user.role == UserRole.CLIENT:
         settings = get_business_settings(db)
-        max_date = business_today + timedelta(days=settings.client_booking_window_days)
+        max_date = business_today_dt + timedelta(days=settings.client_booking_window_days)
         if scheduled_at.date() > max_date:
             raise HTTPException(
                 400,
@@ -155,8 +156,8 @@ def free_slots(day: date, db: Session = Depends(get_db)):
         minutes = t.hour * 60 + t.minute + step
         t = time(minutes // 60, minutes % 60)
 
-    business_today = datetime.now(ZoneInfo(app_settings.business_timezone)).date()
-    max_online_date = business_today + timedelta(days=settings.client_booking_window_days)
+    business_today_dt = business_today()
+    max_online_date = business_today_dt + timedelta(days=settings.client_booking_window_days)
     return {
         "date": str(day),
         "slots": slots,
@@ -220,19 +221,32 @@ def update_booking(booking_id: int, data: BookingUpdate, actor: User = Depends(r
         raise HTTPException(404, "Запись не найдена")
 
     changes = data.model_dump(exclude_unset=True)
+    explicit_price = "price" in changes and data.price is not None
+    old_discount = booking.discount_pct or 0
     for k, v in changes.items():
         setattr(booking, k, v)
 
     # Начисляем ананас и з/п мастера окончательно только когда мойка реально
     # завершена, и только один раз на запись (защита от повторного PATCH со статусом done)
     if booking.status == BookingStatus.DONE and not booking.loyalty_applied:
-        client = db.query(User).get(booking.client_id)
-        service = db.query(Service).get(booking.service_id)
-        result = register_wash(db, client, service, booking_id=booking.id)
-        if result.applied:
-            booking.discount_pct = result.discount_pct
-            booking.price = price_with_discount(service.price_from, result.discount_pct)
-        booking.employee_payout = calc_employee_payout(booking.price, service.payout_pct)
+        client = db.query(User).get(booking.client_id) if booking.client_id else None
+        service = db.query(Service).get(booking.service_id) if booking.service_id else None
+        if client and service:
+            result = register_wash(db, client, service, booking_id=booking.id)
+            if result.applied:
+                if not explicit_price:
+                    if booking.price is None:
+                        booking.price = price_with_discount(service.price_from, result.discount_pct)
+                    elif result.discount_pct != old_discount:
+                        base_price = (
+                            booking.price / (1 - old_discount / 100)
+                            if old_discount < 100
+                            else service.price_from
+                        )
+                        booking.price = price_with_discount(base_price, result.discount_pct)
+                booking.discount_pct = result.discount_pct
+        if service:
+            booking.employee_payout = calc_employee_payout(booking.price or 0, service.payout_pct)
         booking.loyalty_applied = True
 
     db.add(AuditLog(

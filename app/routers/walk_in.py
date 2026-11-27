@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import WalkInOrder, Service, User, UserRole, AuditLog, JobAssignment, Employee
-from app.schemas import WalkInOrderCreate, WalkInOrderOut, WalkInOrderUpdate, EmployeeAssignmentSet
-from app.dependencies import require_staff, require_admin
+from app.schemas import WalkInOrderCreate, WalkInOrderOut, WalkInOrderUpdate, EmployeeAssignmentSet, normalize_phone
+from app.dependencies import require_admin
 from app.loyalty import register_wash, price_with_discount, calc_employee_payout
-from app.excel_utils import export_walkin_xlsx, parse_walkin_any
+from app.excel_utils import MAX_IMPORT_BYTES, export_walkin_xlsx, parse_walkin_any
 
 router = APIRouter(prefix="/walk-in", tags=["Журнал заказов (без записи)"])
 
@@ -32,7 +32,7 @@ def _attach_employee_names(db: Session, orders: List[WalkInOrder]) -> List[WalkI
     return orders
 
 
-@router.get("", response_model=List[WalkInOrderOut], dependencies=[Depends(require_staff)], summary="Список заказов за период")
+@router.get("", response_model=List[WalkInOrderOut], dependencies=[Depends(require_admin)], summary="Список заказов за период")
 def list_orders(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
@@ -48,12 +48,16 @@ def list_orders(
 
 
 @router.post("", response_model=WalkInOrderOut, summary="Добавить заказ (клиент без записи)")
-def create_order(data: WalkInOrderCreate, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def create_order(data: WalkInOrderCreate, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     client = None
     if data.client_phone:
-        client = db.query(User).filter(User.phone == data.client_phone).first()
+        try:
+            norm_phone = normalize_phone(data.client_phone)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        client = db.query(User).filter(User.phone == norm_phone).first()
         if not client:
-            client = User(phone=data.client_phone, full_name=data.contact_name, role=UserRole.CLIENT)
+            client = User(phone=norm_phone, full_name=data.contact_name, role=UserRole.CLIENT)
             db.add(client)
             db.flush()
 
@@ -89,7 +93,7 @@ def create_order(data: WalkInOrderCreate, actor: User = Depends(require_staff), 
 
 
 @router.patch("/{order_id}", response_model=WalkInOrderOut, summary="Изменить заказ")
-def update_order(order_id: int, data: WalkInOrderUpdate, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def update_order(order_id: int, data: WalkInOrderUpdate, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     order = db.query(WalkInOrder).get(order_id)
     if not order:
         raise HTTPException(404, "Заказ не найден")
@@ -104,7 +108,7 @@ def update_order(order_id: int, data: WalkInOrderUpdate, actor: User = Depends(r
 
 
 @router.put("/{order_id}/employees", response_model=WalkInOrderOut, summary="Назначить сотрудников на заказ (кто мыл машину)")
-def assign_employees(order_id: int, data: EmployeeAssignmentSet, actor: User = Depends(require_staff), db: Session = Depends(get_db)):
+def assign_employees(order_id: int, data: EmployeeAssignmentSet, actor: User = Depends(require_admin), db: Session = Depends(get_db)):
     order = db.query(WalkInOrder).get(order_id)
     if not order:
         raise HTTPException(404, "Заказ не найден")
@@ -136,7 +140,7 @@ def delete_order(order_id: int, actor: User = Depends(require_admin), db: Sessio
     return {"detail": "Заказ удалён"}
 
 
-@router.get("/export", dependencies=[Depends(require_staff)], summary="Скачать журнал целиком как .xlsx")
+@router.get("/export", dependencies=[Depends(require_admin)], summary="Скачать журнал целиком как .xlsx")
 def export_orders(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
@@ -158,7 +162,9 @@ def export_orders(
 
 @router.post("/import", summary="Загрузить строки из .xlsx — понимает и наш экспортный формат, и родной 'Учёт.xlsx'")
 async def import_orders(file: UploadFile = File(...), actor: User = Depends(require_admin), db: Session = Depends(get_db)):
-    content = await file.read()
+    content = await file.read(MAX_IMPORT_BYTES + 1)
+    if len(content) > MAX_IMPORT_BYTES:
+        raise HTTPException(413, "Файл слишком большой (максимум 10 МБ)")
     try:
         rows = parse_walkin_any(content)
     except Exception as e:
