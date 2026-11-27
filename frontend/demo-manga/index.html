@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eedc">
+  <meta name="description" content="Бокс №1 — интерактивная манга об одном заезде на автомойку в Закамске.">
+  <title>Бокс №1 — Один заезд</title>
+  <link rel="icon" href="assets/logo.webp" type="image/webp">
+  <link rel="preload" href="assets/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top" aria-label="Автомойка №1, к началу">
+        <img src="assets/logo.webp" width="40" height="40" alt="">
+        <span><b>АВТОМОЙКА №1</b><small>ПЕРМЬ / ЗАКАМСК</small></span>
+      </a>
+      <nav class="top-links" aria-label="Главы и цены">
+        <a href="#inspection">Осмотр</a><a href="#wash">Смыв</a><button type="button" data-prices>Цены</button>
+      </nav>
+      <button type="button" class="button primary top-book" data-book>Записаться <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cover wrap" id="top" aria-labelledby="hero-title">
+      <div class="cover-label"><span>ТОМ 01 / ОДИН ЗАЕЗД</span><span>ЗАКАМСК · 159</span></div>
+      <div class="hero ink-panel">
+        <div class="hero-picture" id="heroPicture">
+          <picture>
+            <source media="(max-width: 700px)" srcset="assets/hero-mobile.webp">
+            <img src="assets/hero.webp" width="1280" height="768" fetchpriority="high" alt="Бирюзовый Mark II въезжает в освещённый бокс автомойки">
+          </picture>
+          <div class="hero-door" aria-hidden="true"></div>
+          <span class="sound hero-sound" aria-hidden="true">КЛАК!</span>
+        </div>
+        <div class="hero-copy">
+          <p class="hero-location"><span aria-hidden="true"></span> МАГИСТРАЛЬНАЯ, 90/1</p>
+          <h1 id="hero-title">Грязь<br>остаётся<br><em>в боксе.</em></h1>
+          <p class="hero-lead">Мойка, химчистка и детейлинг в Закамске. Один заезд от осмотра до чистого кузова.</p>
+          <div class="actions">
+            <button type="button" class="button primary" data-book>Выбрать время <span aria-hidden="true">↗</span></button>
+            <a class="button paper" href="#inspection">К осмотру <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="car-credit" aria-label="Toyota Mark II JZX90">TOYOTA MARK II <i></i> JZX90</div>
+      </div>
+      <a class="next-chapter" href="#inspection"><span class="chapter-num">01</span><span>Осмотр кузова</span><span class="next-arrow" aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="chapter inspection" id="inspection" aria-labelledby="inspection-title">
+      <div class="wrap">
+        <div class="chapter-header"><span class="chapter-num">01</span><div><h2 id="inspection-title">Осмотр</h2><p>Выберите, что беспокоит в кузове или салоне.</p></div></div>
+        <div class="inspection-layout">
+          <div class="inspection-art ink-panel">
+            <div class="art-toolbar">
+              <span class="sheet-label">ЛИСТ ОСМОТРА</span>
+              <div class="segmented" aria-label="Что осматриваем">
+                <button type="button" aria-pressed="true" data-view="body">Кузов</button>
+                <button type="button" aria-pressed="false" data-view="inside">Салон</button>
+              </div>
+            </div>
+            <div class="diagram" id="diagram" data-view="body">
+              <img src="assets/exterior.webp" width="1040" height="585" loading="lazy" alt="Схема кузова Toyota Mark II в профиль" id="diagramImage">
+              <div class="pins" id="pins"></div>
+            </div>
+            <div class="zone-buttons" id="zoneButtons" aria-label="Зоны осмотра"></div>
+          </div>
+          <aside class="recommend" aria-labelledby="recommendTitle">
+            <div class="master">
+              <img src="assets/master.webp" width="62" height="62" loading="lazy" alt="" class="avatar">
+              <div class="speech" aria-live="polite"><b>МАСТЕР БОКСА</b><p id="masterQuote">Смойте с дисков дорожную грязь и посмотрите, как меняется рисунок спиц.</p></div>
+            </div>
+            <div class="service-slip ink-panel" aria-live="polite">
+              <div class="receipt-line"><span>ПОДХОДЯЩАЯ УСЛУГА</span><span aria-hidden="true">✦</span></div>
+              <h3 id="recommendTitle">Комплексная мойка</h3>
+              <p id="recommendPrice" class="service-price">1 300–2 100 ₽</p>
+              <button type="button" class="button primary" id="recommendBook" data-book="full">Выбрать время <span aria-hidden="true">↗</span></button>
+              <button type="button" class="text-button" data-prices>Все цены <span aria-hidden="true">↗</span></button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter wash" id="wash" aria-labelledby="wash-title">
+      <div class="wrap">
+        <div class="chapter-header"><span class="chapter-num">02</span><div><h2 id="wash-title">Смыв</h2><p>Проведите струёй по кадру, чтобы открыть фото после мойки.</p></div></div>
+        <div class="wash-panel ink-panel">
+          <div class="wash-art" id="washArt">
+            <img class="wheel-ink" src="assets/wheel.webp" width="1040" height="660" loading="lazy" alt="">
+            <div class="ink-grain" aria-hidden="true"></div>
+            <img class="wheel-photo" src="assets/wheel.webp" width="1040" height="660" loading="lazy" alt="Фотография диска после мойки, поверх которой лежит стилизация под рисунок тушью">
+            <span class="wash-tag before">ТУШЬ</span><span class="wash-tag after">ФОТО ПОСЛЕ</span>
+            <div class="water-line" aria-hidden="true"><span>↔</span></div>
+            <span class="sound wash-sound" aria-hidden="true">Ш-Ш-Ш!</span>
+          </div>
+          <div class="wash-controls">
+            <div class="wash-range"><label for="washSlider">Положение струи</label><input id="washSlider" type="range" min="0" max="100" value="18"></div>
+            <button class="button paper" type="button" id="washPlay">Смыть одним движением <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter finale" id="finale" aria-labelledby="finale-title">
+      <div class="wrap">
+        <div class="chapter-header"><span class="chapter-num">03</span><div><h2 id="finale-title">Выезд</h2></div></div>
+        <div class="finale-grid ink-panel">
+          <figure class="final-shot" id="finalShot">
+            <img src="assets/finale.webp" width="1200" height="680" loading="lazy" alt="Задние фонари Mark II отражаются в мокром асфальте на выезде из бокса">
+            <i aria-hidden="true"></i><figcaption>ПРОДОЛЖЕНИЕ СЛЕДУЕТ</figcaption>
+          </figure>
+          <div class="finale-copy">
+            <h3>Заезжайте.<br><em>Остальное — на нас.</em></h3>
+            <p>Пермь, Магистральная, 90/1</p>
+            <div class="actions">
+              <button type="button" class="button primary" data-book>Выбрать время <span aria-hidden="true">↗</span></button>
+              <a class="button paper" href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут в 2ГИС <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap foot-inner"><a href="#top">АВТОМОЙКА №1 <span aria-hidden="true">↑</span></a><span>Интерактивная демо-версия</span></div></footer>
+  <nav class="mobile-nav" aria-label="Быстрые действия">
+    <button type="button" data-prices>Цены</button><a href="#inspection">Подбор</a><a href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут</a><button type="button" class="primary" data-book>Записаться</button>
+  </nav>
+
+  <dialog class="ink-panel popup" id="pricesDialog" aria-labelledby="pricesTitle">
+    <header class="popup-header"><div><p class="sheet-label">АВТОМОЙКА №1</p><h2 id="pricesTitle">Цены</h2></div><form method="dialog"><button type="submit" class="close" aria-label="Закрыть">×</button></form></header>
+    <p class="popup-intro">Цены из демонстрационного прайса проекта.</p>
+    <div id="priceList" class="price-list"></div>
+  </dialog>
+
+  <dialog class="ink-panel popup" id="bookDialog" aria-labelledby="bookTitle">
+    <header class="popup-header"><div><p class="sheet-label">БОКС №1</p><h2 id="bookTitle">Демо-запись</h2></div><form method="dialog"><button type="submit" class="close" aria-label="Закрыть">×</button></form></header>
+    <form id="bookingForm" class="booking-form">
+      <p class="popup-intro">Пример записи с тестовыми окнами.</p>
+      <label class="schedule-service">Услуга<select id="bookingService" required></select></label>
+      <fieldset><legend>День</legend><div class="schedule-grid"><label><input type="radio" name="day" value="Сегодня" checked><span>Сегодня</span></label><label><input type="radio" name="day" value="Завтра"><span>Завтра</span></label></div></fieldset>
+      <fieldset><legend>Время</legend><div class="schedule-grid hours" id="bookingTimes"></div></fieldset>
+      <button class="button primary" type="submit" id="bookingConfirm" disabled>Подтвердить в демо <span aria-hidden="true">↗</span></button>
+    </form>
+    <div id="bookingResult" class="booking-result" hidden>
+      <span class="stamp" aria-hidden="true">БОКС<br>№1</span>
+      <h3 id="bookingResultTitle" tabindex="-1">Демо-запись готова.</h3>
+      <p id="bookingResultText"></p>
+      <form method="dialog"><button class="button paper" type="submit">К комиксу <span aria-hidden="true">↗</span></button></form>
+    </div>
+  </dialog>
+</body>
+</html>
