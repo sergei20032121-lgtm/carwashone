@@ -1,4 +1,4 @@
-const CACHE = 'carwash-one-v34';
+const CACHE = 'carwash-one-v36';
 const STATIC_ASSETS = [
   '/site/',
   '/site/cabinet.html',
@@ -22,13 +22,14 @@ const STATIC_ASSETS = [
   '/site/static/img/art/hero-markii-bay.jpg',
   '/site/static/img/art/ritual-macro.jpg',
   '/site/static/img/art/finale-rear-159.jpg',
-  '/site/static/img/manga/manga-hero-splash.jpg',
-  '/site/static/img/manga/manga-side-profile.jpg',
-  '/site/static/img/manga/manga-interior-cockpit.jpg',
-  '/site/static/img/manga/manga-ritual-foam.jpg',
-  '/site/static/img/manga/manga-finale-night.jpg',
-  '/site/static/img/manga/manga-master-avatar.jpg',
-  '/site/static/img/manga/manga-3panel-strip.jpg'
+  '/site/static/img/manga/manga-real-box-hero.webp',
+  '/site/static/img/manga/manga-real-box-finale.webp',
+  '/site/static/img/manga/manga-side-profile.webp',
+  '/site/static/img/manga/manga-side-dirty.webp',
+  '/site/static/img/manga/manga-interior-cockpit.webp',
+  '/site/static/img/manga/manga-ritual-foam.webp',
+  '/site/static/img/manga/manga-master-avatar.webp',
+  '/site/static/img/manga/manga-3panel-strip.webp'
 ];
 
 self.addEventListener('install', event => {

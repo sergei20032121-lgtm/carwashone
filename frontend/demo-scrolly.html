@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b10">
+<title>Автомойка №1 — Живой 2.5D бокс и интерактивный Кёрхер | Закамск</title>
+<meta name="description" content="Интерактивная 2.5D-сцена Автомойки №1 на Магистральной 90/1: открой 3D-ворота бокса прокруткой и лично помой Mark II JZX90 Кёрхером и пеной.">
+<link rel="icon" href="static/img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/scrolly-manga.css">
+</head>
+<body id="scrollyTop">
+
+<header class="sc-header" id="scrollyHeader">
+  <a class="sc-brand" href="#scrollyTop" aria-label="В начало">
+    <img src="static/img/logo.png" alt="Ананас — Автомойка №1">
+    <span class="sc-hanko" aria-hidden="true">№1</span>
+    <span class="sc-brand-text"><b>АВТОМОЙКА №1</b><small>ЗАКАМСК · 159</small></span>
+  </a>
+
+  <nav class="sc-chapters" id="scrollyNav" aria-label="Разделы демо">
+    <a href="#actGates" class="is-active" data-act="0">01<span>Ворота</span></a>
+    <a href="#actWash" data-act="1">02<span>Кёрхер</span></a>
+    <a href="#actPanels" data-act="2">03<span>Ритуал</span></a>
+    <a href="#actEpilogue" data-act="3">04<span>Финал</span></a>
+  </nav>
+
+  <div class="sc-header-actions">
+    <a class="sc-link-full" href="index.html">Весь сайт</a>
+    <button type="button" class="sc-cta-pill" id="scrollyOpenBook">Записаться</button>
+  </div>
+  <div class="sc-top-bar" aria-hidden="true"><i id="scTopProgress"></i></div>
+</header>
+
+<main>
+  <!-- АКТ I: 3D открывающиеся жёлтые ворота кирпичного бокса + 2.5D параллакс и живой дождь -->
+  <section class="act-gates" id="actGates" aria-label="Открытие ворот бокса Автомойки №1">
+    <div class="gate-stage" id="gateStage" style="--gate-open: 0; --gate-scale: 1; --tilt-x: 0; --tilt-y: 0;">
+
+      <!-- Глубинный мир внутри бокса (открывается за створками) -->
+      <div class="gate-world">
+        <img src="static/img/manga/manga-real-box-hero.webp" alt="Внутренний вид бокса №1 с Mark II JZX90 на 6-спицевых Shogun" class="gate-world-bg">
+        <div class="gate-light-spill" aria-hidden="true"></div>
+        <canvas id="gateFxCanvas" aria-hidden="true"></canvas>
+      </div>
+
+      <!-- Объёмный 3D-портал кирпичного бокса + створчатые жёлтые ворота -->
+      <div class="gate-portal" id="gatePortal" aria-hidden="true">
+        <div class="gate-fascia">
+          <div class="gate-sign">
+            <span class="gate-sign-pine">🍍</span>
+            <b>АВТОМОЙКА #1</b>
+          </div>
+          <span class="gate-plaque">МАГИСТРАЛЬНАЯ · 90</span>
+        </div>
+
+        <div class="gate-pier gate-pier-left"></div>
+        <div class="gate-pier gate-pier-right"></div>
+
+        <div class="gate-doors-frame">
+          <div class="gate-door gate-door-left">
+            <div class="gate-door-ribs"></div>
+            <div class="gate-door-latch"></div>
+          </div>
+          <div class="gate-door gate-door-right">
+            <div class="gate-door-ribs"></div>
+            <div class="gate-wicket" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-scrim" aria-hidden="true"></div>
+
+      <!-- SFX-бейдж в безопасной зоне (правый верх, ниже шапки и вывески) -->
+      <div class="gate-sfx" id="gateSfx" aria-hidden="true">ГО-ГО-ГО · 0°</div>
+
+      <!-- Единый левый нижний титр -->
+      <div class="gate-caption" id="gateCaption">
+        <span class="sc-cap-step">01 / 04 · ЗАКАМСК · МАГИСТРАЛЬНАЯ 90/1</span>
+        <h1 id="gateTitle">Открой ворота<br>бокса №1 прокруткой.</h1>
+        <p id="gateSubtitle">Жёлтые створки кирпичного бокса распахиваются прямо под скроллом — заезжай в тепло.</p>
+        <div class="gate-actions">
+          <a href="#actWash" class="sc-btn-primary">К Кёрхеру ↓</a>
+          <button type="button" class="sc-btn-ghost" id="gateAutoOpenBtn">Распахнуть ворота</button>
+        </div>
+      </div>
+
+      <!-- Правый HUD угла открытия (только десктоп >= 860px) -->
+      <aside class="sc-hud-right" id="gateHudRight" aria-hidden="true">
+        <div class="sc-hud-meta">
+          <b id="gateAngleLabel">0° / 116°</b>
+          <span id="gateStateLabel">ВОРОТА ЗАКРЫТЫ</span>
+        </div>
+        <div class="sc-hud-rail">
+          <i id="gateHudFill"></i>
+        </div>
+        <div class="sc-scroll-cue" id="gateScrollCue">Листай ↓</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- АКТ II: Физика Кёрхера и пены на HTML5 Canvas (60 FPS) -->
+  <section class="act-wash" id="actWash" aria-label="Интерактивная мойка Mark II Кёрхером и пеной">
+    <div class="wash-wrap">
+      <div class="wash-top">
+        <div class="wash-head">
+          <span class="wash-kicker">02 / 04 · ФИЗИЧЕСКИЙ КЁРХЕР НА CANVAS · 60 FPS</span>
+          <h2>Помой Mark II руками</h2>
+          <p>Сначала накрой кузов и диски пеной или сразу сбивай пермскую грязь струёй воды — води мышкой или пальцем прямо по машине.</p>
+        </div>
+
+        <div class="karcher-toolbar">
+          <div class="k-tool-group" role="group" aria-label="Режим пистолета">
+            <button type="button" class="k-tool is-active" data-tool="water" id="toolWaterBtn">💦 Смыв Кёрхером</button>
+            <button type="button" class="k-tool" data-tool="foam" id="toolFoamBtn">🫧 Нанести пену</button>
+          </div>
+          <div class="k-action-group">
+            <button type="button" class="k-action" id="karcherAutoBtn">⚡ Автомойка</button>
+            <button type="button" class="k-action k-reset" id="karcherResetBtn">↺ Испачкать</button>
+            <span class="k-pct-badge" id="karcherPctBadge">ЧИСТОТА: 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="karcher-arena" id="karcherArena">
+        <img class="k-base-clean" src="static/img/manga/manga-side-profile.webp" alt="Чистый Toyota Mark II JZX90 на 6-спицевых белых дисках Shogun">
+        <canvas id="karcherDirtLayer" width="1376" height="768" aria-label="Слой дорожной грязи"></canvas>
+        <canvas id="karcherFoamLayer" width="1376" height="768" aria-hidden="true"></canvas>
+        <canvas id="karcherParticleLayer" width="1376" height="768" aria-hidden="true"></canvas>
+
+        <div class="k-done-stamp" id="karcherDoneStamp" aria-live="polite">
+          <div class="k-done-seal"><span>ЧИСТО</span><b>БОКС №1</b></div>
+          <button type="button" class="k-done-cta" id="washDoneBookBtn">Записаться вживую →</button>
+        </div>
+      </div>
+
+      <div class="karcher-foot">
+        <span class="k-hint">Подсказка: в режиме «Нанести пену» нанеси пенный ковёр и смой его «Кёрхером» — видны брызги, подтёки и вспышка <b>ピカッ!</b></span>
+        <button type="button" class="sc-btn-primary k-book-btn" id="washBookBtn">Записаться на эту мойку →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- АКТ III: 2.5D развороты манги и живые данные Закамска -->
+  <section class="act-panels" id="actPanels" aria-label="Мастера, этапы и прайс бокса">
+    <div class="wash-wrap">
+      <div class="panels-head">
+        <span class="wash-kicker">03 / 04 · 2.5D РАЗВОРОТ · МАСТЕРА БОКСА №1</span>
+        <h2>Ни одной пропущенной спицы и детали</h2>
+      </div>
+
+      <div class="manga-spread">
+        <article class="tilt-panel" data-tilt>
+          <div class="tilt-img-box">
+            <img src="static/img/manga/scrolly-03-foam-master.webp" alt="Двое мастеров Автомойки №1 наносят густую пену и чистят 6-спицевый диск Mark II" loading="lazy">
+            <span class="tilt-sfx">シュワッ! · ПЕНА</span>
+          </div>
+          <div class="tilt-body">
+            <b>КАДР 01 · РАБОТА В ЧЕТЫРЕ РУКИ</b>
+            <p>Пока один мастер сбивает соль густой бесконтактной пеной, второй вручную проходит пороги, арки и каждую из 6 спиц белых Shogun.</p>
+          </div>
+        </article>
+
+        <article class="tilt-panel" data-tilt>
+          <div class="tilt-img-box">
+            <img src="static/img/manga/manga-ritual-foam.webp" alt="Макро-контроль фары, лака и 6-спицевого Shogun" loading="lazy">
+            <span class="tilt-sfx" id="ritualMiniSfx">視認!</span>
+          </div>
+          <div class="tilt-body">
+            <div class="ritual-mini-tabs" id="ritualMiniTabs">
+              <button type="button" class="is-active" data-r="0">01 Осмотр</button>
+              <button type="button" data-r="1">02 Пена</button>
+              <button type="button" data-r="2">03 Кисть</button>
+              <button type="button" data-r="3">04 Свет</button>
+            </div>
+            <b id="ritualMiniTitle">ЭТАП 01 · ДИАГНОСТИКА</b>
+            <p id="ritualMiniText">Смотрим состояние ЛКП, битум и диски перед мойкой — озвучиваем точную цену сразу.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="live-strip">
+        <div class="sc-info-card">
+          <span class="sc-card-tag">ПОГОДА И БОКС СЕЙЧАС</span>
+          <b id="scAfterWeather">Пермь · Закамск · Магистральная 90/1</b>
+          <p id="scAfterLoad">Проверяем индекс чистоты и загрузку бокса…</p>
+          <span class="sc-status-pill" id="scAfterHours">Ежедневно 09:00–22:00</span>
+        </div>
+
+        <div class="sc-info-card">
+          <span class="sc-card-tag">ПРОЗРАЧНЫЙ ПРАЙС</span>
+          <ul class="sc-price-list" id="scAfterPrices">
+            <li><span>Комплексная (полная) мойка</span><b>от 1 300 ₽</b></li>
+            <li><span>Экспресс-мойка кузова</span><b>от 600 ₽</b></li>
+            <li><span>Очистка от битума и налёта</span><b>от 3 000 ₽</b></li>
+          </ul>
+        </div>
+
+        <div class="sc-info-card sc-action-card">
+          <span class="sc-card-tag">КЛУБ 159 · КАРТА ХАНЬКО</span>
+          <b>6-й ананас −50%, 12-й — бесплатно</b>
+          <p>Перейди в личное дело Клуба 159 или открой полную интерактивную версию сайта.</p>
+          <div class="sc-after-btns">
+            <a class="sc-btn-outline" href="cabinet.html">Кабинет 159</a>
+            <a class="sc-btn-outline" href="index.html">Полный сайт</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- АКТ IV: Сумеречный эпилог 2.5D с реальным Mark II М453ЕС 159 -->
+  <section class="act-epilogue" id="actEpilogue" aria-label="Финал и запись">
+    <div class="epilogue-grid">
+      <div class="epilogue-art" id="epilogueArt">
+        <img src="static/img/manga/manga-real-box-finale.webp" alt="Чистый Mark II JZX90 М453ЕС 159 у ночного бокса Автомойка №1 в Закамске" loading="lazy">
+        <div class="epilogue-taillights" aria-hidden="true"></div>
+        <span class="epilogue-tbc">つづく · TO BE CONTINUED</span>
+      </div>
+
+      <div class="epilogue-copy">
+        <span class="wash-kicker on-dark">04 / 04 · ЭПИЛОГ · ПЕРМЬ 159</span>
+        <h2>Выкатишься<br>как с обложки.</h2>
+        <p>Реальный бокс за жёлтыми воротами на Магистральной 90/1 — ждём каждый день с 09:00 до 22:00.</p>
+        <div class="epilogue-facts">
+          <div><span>Адрес</span><b>Магистральная, 90/1 ↗</b></div>
+          <div><span>Телефон</span><a href="tel:+79963237784"><b>+7 996 323-77-84</b></a></div>
+          <div><span>Бокс №1</span><b>09:00 – 22:00 ежедневно</b></div>
+        </div>
+        <div class="epilogue-actions">
+          <button type="button" class="sc-btn-primary" id="epilogueBookBtn">Выбрать время в боксе →</button>
+          <a class="sc-btn-ghost" href="index.html">Весь сайт →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Шторка заказа-наряда (реальный API) -->
+<button type="button" class="sc-backdrop" id="demoBookBackdrop" aria-label="Закрыть форму записи"></button>
+<aside class="sc-drawer" id="demoBookDrawer" role="dialog" aria-modal="true" aria-labelledby="demoBookTitle">
+  <button type="button" class="sc-drawer-close" id="demoBookClose" aria-label="Закрыть">×</button>
+  <div class="sc-drawer-kicker"><span class="sc-hanko" aria-hidden="true">№1</span><span>ЗАКАЗ-НАРЯД · БОКС №1 · ЗАКАМСК</span></div>
+  <h3 id="demoBookTitle">Запись без звонка</h3>
+
+  <div id="scBookFormStage">
+    <div class="sc-field">
+      <label for="scServiceSelect">Услуга</label>
+      <select id="scServiceSelect"><option value="">Загружаем прайс…</option></select>
+    </div>
+    <div class="sc-field">
+      <label>День</label>
+      <div class="sc-days" id="scBookingDays"></div>
+    </div>
+    <div class="sc-field">
+      <label>Свободное время</label>
+      <div class="sc-slots" id="scBookingSlots"><span class="sc-slot-hint">Выберите день</span></div>
+      <input type="hidden" id="scDateTimeInput">
+    </div>
+    <div class="sc-field">
+      <label for="scBookComment">Комментарий (необязательно)</label>
+      <input type="text" id="scBookComment" maxlength="200" placeholder="Например: Mark II, белые 6-спицевые Shogun">
+    </div>
+
+    <div id="scOtpStepPhone" style="display:none;">
+      <div class="sc-field">
+        <label for="scPhoneInput">Телефон для SMS-кода</label>
+        <input type="tel" id="scPhoneInput" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00">
+      </div>
+      <label class="sc-consent">
+        <input type="checkbox" id="scPhoneConsent">
+        <span>Согласен на <a href="consent.html" target="_blank" rel="noopener">обработку данных</a> и получение SMS по <a href="privacy.html" target="_blank" rel="noopener">политике</a>.</span>
+      </label>
+    </div>
+
+    <div id="scOtpStepCode" style="display:none;">
+      <div class="sc-field">
+        <label for="scCodeInput">Код из SMS</label>
+        <input type="text" id="scCodeInput" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="000000">
+      </div>
+    </div>
+
+    <button type="button" class="sc-btn-primary sc-drawer-submit" id="scContinueBtn">Далее — подтвердить время →</button>
+    <p class="sc-status-msg" id="scBookStatus"></p>
+  </div>
+
+  <div class="sc-book-done" id="scBookDoneStage" style="display:none;">
+    <div class="sc-done-stamp"><span>ПРИНЯТО</span><b>БОКС №1</b><small>ЗАКАМСК 159</small></div>
+    <small class="sc-done-sub">ЗАКАЗ-НАРЯД ОФОРМЛЕН</small>
+    <h4 id="scDoneService">Мойка автомобиля</h4>
+    <p id="scDoneWhen">—</p>
+    <div class="sc-done-actions">
+      <a class="sc-btn-primary" href="cabinet.html">Открыть личный кабинет</a>
+      <a class="sc-btn-outline" href="index.html">Перейти на весь сайт</a>
+    </div>
+  </div>
+</aside>
+
+<script src="static/js/api.js"></script>
+<script src="static/js/scrolly-manga.js" defer></script>
+</body>
+</html>

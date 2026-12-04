@@ -397,11 +397,27 @@
     });
   }
 
+  function loadCanvasImage(src, timeoutMs = 2000) {
+    return new Promise(resolve => {
+      const img = new Image();
+      const timer = setTimeout(() => resolve(null), timeoutMs);
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(img);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(null);
+      };
+      img.src = src;
+    });
+  }
+
   function initStoryCardExporter() {
     const btn = document.getElementById('shareStoryCardBtn');
     if (!btn) return;
 
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const state = window.__cabCardState || {
         name: document.getElementById('cabCardHolder')?.textContent || 'Клубный участник',
         car: document.getElementById('cabCardCar')?.textContent || 'Пермь · 159',
@@ -413,94 +429,183 @@
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext('2d');
+      const ink = '#111317';
+      const red = '#e03b2d';
+      const yellow = '#f6c945';
+      const cyan = '#3be8df';
 
-      const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
-      bg.addColorStop(0, '#070c11');
-      bg.addColorStop(0.5, '#0b1821');
-      bg.addColorStop(1, '#06090d');
-      ctx.fillStyle = bg;
+      // Тёплая бумага манги и лёгкий полутоновый растр
+      ctx.fillStyle = '#f5f1e6';
       ctx.fillRect(0, 0, 1080, 1920);
-
-      // Неоновые акценты
-      const glow = ctx.createRadialGradient(840, 340, 20, 840, 340, 540);
-      glow.addColorStop(0, 'rgba(59, 232, 223, 0.28)');
-      glow.addColorStop(1, 'rgba(59, 232, 223, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      ctx.fillStyle = '#3be8df';
-      ctx.font = '700 30px monospace';
-      ctx.fillText('АВТОМОЙКА №1 · ЗАКАМСК · 159', 96, 170);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 84px sans-serif';
-      ctx.fillText('АНАНАСОВАЯ', 96, 280);
-      ctx.fillText('КЛУБНАЯ КАРТА', 96, 376);
-
-      ctx.fillStyle = '#9aa8b4';
-      ctx.font = '600 36px sans-serif';
-      ctx.fillText(String(state.name || 'Клиент').slice(0, 28), 96, 470);
-      if (state.car) {
-        ctx.fillStyle = '#2bf2a2';
-        ctx.font = '700 32px monospace';
-        ctx.fillText(String(state.car).slice(0, 32), 96, 528);
+      ctx.fillStyle = 'rgba(17, 19, 23, 0.065)';
+      for (let gx = 64; gx < 1020; gx += 26) {
+        for (let gy = 64; gy < 1860; gy += 26) {
+          ctx.fillRect(gx, gy, 3, 3);
+        }
       }
 
-      // 12 слотов 4x3
-      const startX = 96;
-      const startY = 640;
-      const cellW = 205;
-      const cellH = 210;
-      const gap = 22;
+      // Внешняя рамка комикса
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(42, 42, 996, 1836);
+
+      // Колонтитул тома и красная печать Ханько №1
+      ctx.fillStyle = ink;
+      ctx.font = '700 28px monospace';
+      ctx.fillText('ТОМ 01 · КЛУБ 159 · ЗАКАМСК', 84, 124);
+
+      ctx.save();
+      ctx.translate(936, 128);
+      ctx.rotate(-0.08);
+      ctx.fillStyle = ink;
+      ctx.fillRect(-48, -48, 108, 108);
+      ctx.fillStyle = red;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5;
+      ctx.fillRect(-56, -56, 108, 108);
+      ctx.strokeRect(-56, -56, 108, 108);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 50px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('№1', -2, 0);
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      // Заголовок и данные владельца
+      ctx.fillStyle = ink;
+      ctx.font = '800 74px sans-serif';
+      ctx.fillText('АНАНАСОВАЯ КАРТА', 84, 224);
+
+      ctx.fillStyle = ink;
+      ctx.font = '700 40px sans-serif';
+      ctx.fillText(String(state.name || 'Клубный участник').slice(0, 26), 84, 294);
+
+      const carText = String(state.car || 'Пермь · 159').slice(0, 30);
+      ctx.font = '700 30px monospace';
+      const carBoxW = Math.min(890, Math.max(300, ctx.measureText(carText).width + 44));
+      ctx.fillStyle = yellow;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.fillRect(84, 324, carBoxW, 56);
+      ctx.strokeRect(84, 324, carBoxW, 56);
+      ctx.fillStyle = ink;
+      ctx.fillText(carText, 106, 362);
+
+      // Панель с манга-артом Mark II (и резервной векторной заливкой при таймауте)
+      const px = 84;
+      const py = 414;
+      const pw = 912;
+      const ph = 372;
+      ctx.fillStyle = ink;
+      ctx.fillRect(px + 10, py + 10, pw, ph);
+      ctx.fillStyle = '#111317';
+      ctx.fillRect(px, py, pw, ph);
+
+      const heroImg = await loadCanvasImage('static/img/manga/manga-side-profile.webp');
+      if (heroImg && heroImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(px, py, pw, ph);
+        ctx.clip();
+        const scale = Math.max(pw / heroImg.naturalWidth, ph / heroImg.naturalHeight);
+        const dw = heroImg.naturalWidth * scale;
+        const dh = heroImg.naturalHeight * scale;
+        ctx.drawImage(heroImg, px + (pw - dw) / 2, py + (ph - dh) * 0.56, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = cyan;
+        ctx.font = '800 54px sans-serif';
+        ctx.fillText('MARK II JZX90 · 159', px + 44, py + 205);
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(px, py, pw, ph);
+
+      // Стикер «ピカッ! · БОКС №1»
+      ctx.fillStyle = yellow;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.fillRect(px + 20, py + 20, 260, 48);
+      ctx.strokeRect(px + 20, py + 20, 260, 48);
+      ctx.fillStyle = ink;
+      ctx.font = '700 24px monospace';
+      ctx.fillText('ピカッ! · БОКС №1', px + 36, py + 53);
+
+      // 12 ячеек 4x3 карты Ханько
+      const startX = 84;
+      const startY = 824;
+      const cellW = 213;
+      const cellH = 186;
+      const gap = 20;
       for (let i = 0; i < 12; i += 1) {
         const col = i % 4;
         const row = Math.floor(i / 4);
         const cx = startX + col * (cellW + gap);
         const cy = startY + row * (cellH + gap);
         const filled = i + 1 <= (state.punchCount || 0);
+        const isReward = i === 5 || i === 11;
 
-        ctx.fillStyle = filled ? 'rgba(43, 242, 162, 0.16)' : 'rgba(255, 255, 255, 0.05)';
-        ctx.strokeStyle = filled ? '#2bf2a2' : (i === 5 || i === 11 ? '#f5b942' : 'rgba(255, 255, 255, 0.14)');
-        ctx.lineWidth = 3;
+        ctx.fillStyle = ink;
         ctx.beginPath();
-        ctx.roundRect(cx, cy, cellW, cellH, 24);
+        ctx.roundRect(cx + 7, cy + 7, cellW, cellH, 16);
+        ctx.fill();
+
+        ctx.fillStyle = filled ? yellow : (isReward ? '#fff0ec' : '#fffdf8');
+        ctx.strokeStyle = isReward && !filled ? red : ink;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, cellW, cellH, 16);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#9aa8b4';
+        ctx.fillStyle = isReward && !filled ? red : ink;
         ctx.font = '700 24px monospace';
-        ctx.fillText(String(i + 1), cx + 22, cy + 40);
+        ctx.fillText(String(i + 1).padStart(2, '0'), cx + 18, cy + 38);
 
         ctx.textAlign = 'center';
         if (filled) {
-          ctx.fillStyle = '#2bf2a2';
-          ctx.font = '70px sans-serif';
-          ctx.fillText('🍍', cx + cellW / 2, cy + 140);
+          ctx.fillStyle = ink;
+          ctx.font = '68px sans-serif';
+          ctx.fillText('🍍', cx + cellW / 2, cy + 132);
         } else if (i === 5 || i === 11) {
-          ctx.fillStyle = '#f5b942';
-          ctx.font = '700 38px monospace';
-          ctx.fillText(i === 5 ? '-50%' : 'FREE', cx + cellW / 2, cy + 132);
+          ctx.fillStyle = red;
+          ctx.font = '800 38px monospace';
+          ctx.fillText(i === 5 ? '-50%' : 'FREE', cx + cellW / 2, cy + 124);
         }
         ctx.textAlign = 'left';
       }
 
+      // Финальный тёмный блок с итогами и адресом Закамска
+      const fx = 84;
+      const fy = 1468;
+      const fw = 912;
+      const fh = 342;
+      ctx.fillStyle = ink;
+      ctx.fillRect(fx, fy, fw, fh);
+      ctx.strokeStyle = yellow;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(fx + 10, fy + 10, fw - 20, fh - 20);
+
       const toNext = state.punchCount < 6 ? 6 - state.punchCount : 12 - state.punchCount;
       const rewardWord = state.punchCount < 6 ? 'скидки 50%' : 'бесплатной мойки';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 44px sans-serif';
-      ctx.fillText(`${state.punchCount} / 12 ананасов на карте`, 96, 1440);
-      ctx.fillStyle = '#3be8df';
-      ctx.font = '600 32px sans-serif';
-      ctx.fillText(`Осталось ${toNext} до ${rewardWord}`, 96, 1502);
+      ctx.font = '800 48px sans-serif';
+      ctx.fillText(`${state.punchCount} / 12 АНАНАСОВ`, fx + 40, fy + 84);
+
+      ctx.fillStyle = cyan;
+      ctx.font = '700 32px sans-serif';
+      ctx.fillText(`Осталось ${toNext} до ${rewardWord}`, fx + 40, fy + 142);
 
       if (state.referralCode) {
-        ctx.fillStyle = '#9aa8b4';
-        ctx.font = '600 28px monospace';
-        ctx.fillText(`Промо-ссылка: carwashone.ru/?ref=${state.referralCode}`, 96, 1660);
+        ctx.fillStyle = yellow;
+        ctx.font = '700 28px monospace';
+        ctx.fillText(`Промо-ссылка: carwashone.ru/?ref=${state.referralCode}`, fx + 40, fy + 216);
       }
-      ctx.fillStyle = '#9aa8b4';
-      ctx.font = '600 28px sans-serif';
-      ctx.fillText('Пермь · Закамск · ул. Магистральная, 90/1 · +7 996 323-77-84', 96, 1740);
+      ctx.fillStyle = '#d8d0be';
+      ctx.font = '700 26px sans-serif';
+      ctx.fillText('АВТОМОЙКА №1 · ЗАКАМСК · МАГИСТРАЛЬНАЯ, 90/1', fx + 40, fy + 286);
 
       canvas.toBlob(blob => {
         if (!blob) return;

@@ -188,8 +188,8 @@
   <div class="atelier-door atelier-door-right"></div>
   <div class="atelier-curtain-mark">
     <div class="atelier-curtain-seal">№1</div>
-    <div class="atelier-curtain-kana">第壱話 · АВТОМОЙКА №1 · ЗАКАМСК 159</div>
-    <div class="atelier-curtain-ep">«ЧИСТЫЙ МАРК — ГОРДОСТЬ РАЙОНА»</div>
+    <div class="atelier-curtain-kana">КЛАК! · ВОРОТА БОКСА №1 ОТКРЫВАЮТСЯ</div>
+    <div class="atelier-curtain-ep">«МАГИСТРАЛЬНАЯ, 90/1 · ЗАКАМСК 159»</div>
   </div>
 </div>
 <aside class="jp-chapter-rail" id="jpChapterRail" aria-label="Навигация по главам">
@@ -244,17 +244,29 @@
 <button class="booking-backdrop" id="bookingBackdrop" aria-label="Закрыть форму записи"></button>
 <header class="hero" id="top">
   <div class="car-inspection-light" id="carInspectionLight" aria-hidden="true"></div>
+  <div class="hero-gleam-flash" id="heroGleamFlash" aria-hidden="true"></div>
+  <button type="button" class="hero-easter-hotspot" id="heroCarHotspot" aria-label="Помигать фарами Mark II у бокса №1">
+    <span class="hotspot-hint">ピカッ! Тапни по Mark II</span>
+  </button>
   <div class="hero-jp-stamp" aria-hidden="true">第壱話 · МАГИСТРАЛЬНАЯ 90/1 · ЗАКАМСК</div>
-  <div class="manga-sfx-float hero-sfx" aria-hidden="true">ゴゴゴ</div>
+  <div class="manga-sfx-float hero-sfx" aria-hidden="true">КЛАК! · ゴゴゴ</div>
   <div class="wrap hero-grid">
     <div>
+      <div class="manga-page-meta on-dark"><span>ТОМ 01 · СТР. 01 / 06</span><span>РЕАЛЬНЫЙ БОКС · ЗАКАМСК</span></div>
+      <div class="manga-narrator on-dark">
+        <span class="narrator-tag">СЦЕНА 01</span>
+        <p>Пермь, Магистральная 90/1. Жёлтые ворота кирпичного бокса открываются ровно в 09:00.</p>
+      </div>
       <div class="eyebrow"><span class="jp-hanko-seal" aria-hidden="true">№1</span>ТОМ 01 · АВТОМОЙКА №1 · ЗАКАМСК</div>
       <h1>Моем. Бережём. <em>Доводим до идеала.</em></h1>
       <p class="lead">Кузов, салон, химчистка и детейлинг. Сразу показываем цены и свободное время — записаться можно прямо здесь.</p>
       <div class="manga-hero-bubble" id="mangaHeroBubble" aria-live="polite">
-        <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1">
+        <img class="manga-avatar" src="static/img/manga/manga-master-avatar.webp" alt="Мастер бокса Автомойки №1">
         <div class="manga-bubble-body">
-          <span class="bubble-tag">БОКС №1 · ПРЯМОЙ ЭФИР</span>
+          <div class="manga-bubble-top">
+            <span class="bubble-tag">БОКС №1 · ПРЯМОЙ ЭФИР</span>
+            <button type="button" class="hero-quip-btn" id="heroQuipBtn">ピカッ · Ещё реплика</button>
+          </div>
           <p id="mangaHeroQuote">«Грязь Закамска? Не сегодня. Выкатишься из бокса как с обложки!»</p>
         </div>
       </div>
@@ -313,10 +325,15 @@
         <div><b>02</b>Не пропускаем мелочи</div>
         <div><b>03</b>Запись без звонка</div>
       </div>
+      <a class="manga-page-turn on-dark" href="#pick">
+        <span class="turn-page">СТР. 02 · ОСМОТР JZX90</span>
+        <span class="turn-arrow">Листать комикс ↓</span>
+      </a>
     </div>
 
     <div class="book-widget" id="bookWidget" role="dialog" aria-modal="true" aria-labelledby="bookWidgetTitle">
       <button class="booking-close" id="bookingClose" aria-label="Закрыть">×</button>
+      <div class="manga-order-kicker"><span class="jp-hanko-seal" aria-hidden="true">№1</span><span>ЗАКАЗ-НАРЯД · БОКС №1 · ЗАКАМСК</span></div>
       <h3 id="bookWidgetTitle">Быстрая запись</h3>
       <div class="stepper" id="bookStepper">
         <div class="step active" data-step="1"><div class="dot">1</div><span class="label">Услуга</span></div>
@@ -352,7 +369,12 @@
         <p class="hint" style="margin-top:10px;margin-bottom:0;">Бонусная карта и история моек — в <a href="cabinet.html" style="color:var(--exp-aqua);font-weight:700;">личном кабинете →</a></p>
         <div class="booking-success" id="bookingSuccess">
           <div class="manga-success-head">
-            <img class="manga-avatar manga-success-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
+            <img class="manga-avatar manga-success-avatar" src="static/img/manga/manga-master-avatar.webp" alt="Мастер бокса Автомойки №1" loading="lazy">
+            <div class="manga-order-stamp" aria-hidden="true">
+              <span>ПРИНЯТО</span>
+              <b>БОКС №1</b>
+              <small>ЗАКАМСК · 159</small>
+            </div>
             <div class="booking-success-mark">✓</div>
           </div>
           <small>ЗАКАЗ-НАРЯД ОФОРМЛЕН</small>
@@ -413,6 +435,11 @@
 
 <section class="care-picker" id="pick">
   <div class="care-picker-wrap">
+    <div class="manga-page-meta"><span>ТОМ 01 · СТР. 02 / 06</span><span>ЛИСТ ОСМОТРА · MARK II JZX90</span></div>
+    <div class="manga-narrator">
+      <span class="narrator-tag">КАДР 01</span>
+      <p>Сначала осмотр — ничего лишнего. Тапни на проблемную зону кузова или салона, чтобы собрать свой набор ухода.</p>
+    </div>
     <div class="pick-mode-bar">
       <div class="kicker">01 / Подбор ухода</div>
       <div class="pick-mode-tabs">
@@ -431,15 +458,15 @@
           </div>
         </div>
         <div class="manga-master-bubble" id="diagMasterBubble">
-          <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
+          <img class="manga-avatar" src="static/img/manga/manga-master-avatar.webp" alt="Мастер бокса Автомойки №1" loading="lazy">
           <div class="manga-bubble-body">
             <span class="bubble-speaker">МАСТЕР БОКСА</span>
             <p id="diagMasterQuote">Белые Shogun без тормозной пыли — это святое. Вымоем каждую спицу и снимем битум с порогов!</p>
           </div>
         </div>
         <div class="diag-blueprint" id="diagBlueprint">
-          <img id="diagImgExterior" class="diag-manga-img" src="static/img/manga/manga-side-profile.jpg" alt="Toyota Mark II JZX90 на белых 6-спицевых дисках Shogun в стиле японской манги">
-          <img id="diagImgInterior" class="diag-manga-img" src="static/img/manga/manga-interior-cockpit.jpg" alt="Схема салона Toyota Mark II JZX90 в стиле японской манги" style="display:none;">
+          <img id="diagImgExterior" class="diag-manga-img" src="static/img/manga/manga-side-profile.webp" alt="Toyota Mark II JZX90 на белых 6-спицевых дисках Shogun в стиле японской манги">
+          <img id="diagImgInterior" class="diag-manga-img" src="static/img/manga/manga-interior-cockpit.webp" alt="Схема салона Toyota Mark II JZX90 в стиле японской манги" style="display:none;">
         </div>
         <div class="diag-pin-list-mobile" id="diagMobilePins"></div>
       </div>
@@ -461,6 +488,11 @@
         <button type="button" class="btn btn-primary" style="width:100%;" id="diagBookBtn">Записаться на этот набор →</button>
       </div>
     </div>
+
+    <a class="manga-page-turn" href="#gallery">
+      <span class="turn-page">СТР. 03 · ДОКАЗАТЕЛЬСТВА ИЗ БОКСА</span>
+      <span class="turn-arrow">Перелистнуть ↓</span>
+    </a>
 
     <div class="care-picker-inner" id="quizPanel" style="display:none;">
     <div class="care-picker-copy">
@@ -523,6 +555,11 @@
 
 <section id="gallery">
   <div class="wrap">
+    <div class="manga-page-meta"><span>ТОМ 01 · СТР. 03 / 06</span><span>АРХИВ БОКСА №1</span></div>
+    <div class="manga-narrator">
+      <span class="narrator-tag">КАДР 02</span>
+      <p>Реальные машины, прошедшие через этот самый кирпичный бокс за жёлтыми воротами — без фильтров и постановок.</p>
+    </div>
     <div class="works-head reveal">
       <div><div class="kicker">Реальные работы</div><h2>Доказательства<br>вместо обещаний.</h2></div>
       <p>Рабочие фотографии из нашего бокса. Показываем результат таким, какой он есть.</p>
@@ -561,6 +598,7 @@
         <div class="ba-handle" data-ba-handle style="left:50%;"><span>↔</span></div>
         <span class="ba-tag ba-tag-left">До</span>
         <span class="ba-tag ba-tag-right">После</span>
+        <span class="ba-sfx" aria-hidden="true">Ш-Ш-Ш!</span>
       </div>
       <div class="ba-slider" data-ba-slider>
         <img class="ba-img" src="static/img/compare/engine-after.jpg" alt="Подкапотное пространство после мойки">
@@ -570,6 +608,7 @@
         <div class="ba-handle" data-ba-handle style="left:50%;"><span>↔</span></div>
         <span class="ba-tag ba-tag-left">До</span>
         <span class="ba-tag ba-tag-right">После</span>
+        <span class="ba-sfx" aria-hidden="true">Ш-Ш-Ш!</span>
       </div>
     </div>
   </div>
@@ -584,9 +623,38 @@
       </div>
       <span class="manga-strip-badge">3 КАДРА · MARK II JZX90</span>
     </div>
+    <div class="manga-wash-card reveal" id="mangaWashCard">
+      <div class="manga-wash-head">
+        <div>
+          <span class="manga-wash-tag">ИНТЕРАКТИВ · СМОЙ ГРЯЗЬ САМ</span>
+          <h3>Проведи по Mark II и смой реагенты Закамска</h3>
+        </div>
+        <span class="manga-wash-pct" id="mangaWashPct">ЧИСТОТА: 18%</span>
+      </div>
+      <div class="manga-wash-frame" id="mangaWashFrame" style="--wash-p: 18%;">
+        <img class="manga-wash-clean" src="static/img/manga/manga-side-profile.webp" alt="Чистый Toyota Mark II JZX90 после мойки на белых 6-спицевых Shogun" loading="lazy">
+        <div class="manga-wash-dirty-wrap" id="mangaWashDirtyWrap">
+          <img class="manga-wash-dirty" src="static/img/manga/manga-side-dirty.webp" alt="Toyota Mark II JZX90 в дорожной грязи до мойки" loading="lazy">
+        </div>
+        <div class="manga-wash-beam" id="mangaWashBeam" aria-hidden="true">
+          <span class="manga-wash-knob">↔</span>
+          <span class="manga-wash-sfx" id="mangaWashSfx">Ш-Ш-Ш!</span>
+        </div>
+        <span class="manga-wash-pill left">ПОСЛЕ БОКСА №1</span>
+        <span class="manga-wash-pill right">ДО МОЙКИ</span>
+        <div class="manga-wash-sparkles" id="mangaWashSparkles" aria-hidden="true">
+          <span>✦</span><span>✦</span><span>✦</span>
+        </div>
+        <input type="range" class="manga-wash-range" id="mangaWashRange" min="0" max="100" value="18" aria-label="Смыть грязь с Toyota Mark II">
+      </div>
+      <div class="manga-wash-actions">
+        <button type="button" class="btn btn-primary" id="mangaWashAutoBtn">Смыть одним движением →</button>
+        <a href="#booking" class="btn btn-outline">Записаться на мойку →</a>
+      </div>
+    </div>
     <div class="manga-strip-card reveal">
       <div class="manga-strip-frame">
-        <img src="static/img/manga/manga-3panel-strip.jpg" alt="Комикс из трёх кадров: грязь после дороги, густая пена и сияющий чистый Mark II на белых Shogun" loading="lazy">
+        <img src="static/img/manga/manga-3panel-strip.webp" alt="Комикс из трёх кадров: грязь после дороги, густая пена и сияющий чистый Mark II на белых Shogun" loading="lazy">
       </div>
       <div class="manga-strip-captions">
         <div class="strip-caption-box">
@@ -603,6 +671,10 @@
         </div>
       </div>
     </div>
+    <a class="manga-page-turn" href="#services">
+      <span class="turn-page">СТР. 04 · ЧЕСТНЫЙ ПРАЙС БОКСА</span>
+      <span class="turn-arrow">К ценам ↓</span>
+    </a>
   </div>
 </section>
 
@@ -614,6 +686,11 @@
 
 <section id="services" style="background:var(--washi-2);">
   <div class="wrap">
+    <div class="manga-page-meta"><span>ТОМ 01 · СТР. 04 / 06</span><span>ПРАЙС НА СТЕНЕ БОКСА</span></div>
+    <div class="manga-narrator">
+      <span class="narrator-tag">КАДР 03</span>
+      <p>Прозрачный прайс ещё до заезда в жёлтые ворота — выберите класс кузова или нужную процедуру.</p>
+    </div>
     <div class="section-head reveal">
       <div class="kicker">Услуги и тарифы</div>
       <h2>Что можем сделать</h2>
@@ -712,13 +789,13 @@
     </div>
   </div>
   <div class="ritual-visual" id="ritualVisual" data-active-stage="0">
-    <img src="static/img/manga/manga-ritual-foam.jpg" alt="Аниме-сцена мойки Toyota Mark II на белых 6-спицевых дисках Shogun" class="ritual-macro-bg" loading="lazy">
+    <img src="static/img/manga/manga-ritual-foam.webp" alt="Аниме-сцена мойки Toyota Mark II на белых 6-спицевых дисках Shogun" class="ritual-macro-bg" loading="lazy">
     <div class="ritual-scan-grid" aria-hidden="true"></div>
     <div class="wash-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="ritual-sfx-stamp" id="ritualSfxStamp" aria-hidden="true">視認!</div>
     <div class="ritual-stage-kanji" id="ritualKanji" aria-hidden="true">零壱</div>
     <div class="ritual-comic-bubble" id="ritualComicBubble">
-      <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
+      <img class="manga-avatar" src="static/img/manga/manga-master-avatar.webp" alt="Мастер бокса Автомойки №1" loading="lazy">
       <div class="manga-bubble-body">
         <span class="bubble-tag">МАСТЕР БОКСА</span>
         <p id="ritualComicText">«Сначала смотрим кузов под светом — лишнего не навяжем!»</p>
@@ -740,6 +817,11 @@
 
 <section id="loyalty" style="background:var(--washi);">
   <div class="wrap">
+    <div class="manga-page-meta"><span>ТОМ 01 · СТР. 05 / 06</span><span>РИТУАЛ И КЛУБ 159</span></div>
+    <div class="manga-narrator" style="margin-bottom:22px;">
+      <span class="narrator-tag">КАДР 04</span>
+      <p>Каждая полная мойка ставит ананас на вашу карту Ханько: 6-й даёт скидку 50%, 12-й — мойку бесплатно.</p>
+    </div>
     <div class="holo-card-scene reveal">
       <div class="holo-card">
         <span class="manga-ssr-tag" aria-hidden="true">SSR · КЛУБ 159</span>
@@ -822,6 +904,11 @@
     </div>
     <div class="finale-copy reveal">
       <div class="finale-jp-stamp" aria-hidden="true">終章・洗車壱番</div>
+      <div class="manga-page-meta on-dark" style="margin-bottom:14px;"><span>ТОМ 01 · СТР. 06 / 06</span><span>ЭПИЛОГ · ЗАКАМСК</span></div>
+      <div class="manga-narrator on-dark" style="margin-bottom:18px;">
+        <span class="narrator-tag">ЭПИЛОГ</span>
+        <p>Ворота бокса на Магистральной 90/1 открыты ежедневно с 09:00 до 22:00.</p>
+      </div>
       <div class="finale-brand"><span class="jp-hanko-seal" aria-hidden="true">№1</span><img src="static/img/logo.png" alt="Ананас — логотип Автомойки №1"><span>АВТОМОЙКА №1 · ЗАКАМСК</span></div>
       <p class="finale-index">06 · ФИНАЛ</p>
       <h2>ЗАЕЗЖАЙТЕ.<br>ОСТАЛЬНОЕ —<br><em>НА НАС.</em></h2>

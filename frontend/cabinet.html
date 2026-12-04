@@ -6,7 +6,7 @@
 <title>Личный кабинет — Автомойка №1</title>
 <link rel="icon" href="static/img/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Spectral:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Space+Mono:wght@400;700&family=Spectral:wght@500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/theme.css">
 <link rel="stylesheet" href="static/css/experience-v31.css">
 <link rel="stylesheet" href="static/css/jdm-atelier-v32.css">
@@ -82,12 +82,13 @@
     .history-row .badge{grid-column:1/-1;justify-self:start;}
   }
 </style>
+<link rel="stylesheet" href="static/css/manga-comic-v33.css">
 </head>
-<body>
+<body class="manga-mode manga-cabinet">
 
 <div class="topbar">
   <div class="wrap">
-    <div class="brand"><img src="static/img/logo.png" alt=""><b>Автомойка №1</b></div>
+    <div class="brand"><img src="static/img/logo.png" alt=""><span class="jp-hanko-seal" aria-hidden="true">№1</span><b>Автомойка №1</b></div>
     <a class="back" href="index.html">← на сайт</a>
   </div>
 </div>
@@ -95,8 +96,16 @@
 <!-- ЭКРАН ВХОДА -->
 <div id="authScreen" class="auth-wrap">
   <div class="card auth-card">
+    <div class="manga-page-meta"><span>ТОМ 01 · ЛИЧНОЕ ДЕЛО</span><span>КЛУБ 159</span></div>
     <h2 style="font-size:22px;margin-bottom:6px;">Личный кабинет</h2>
-    <p class="text-muted" style="font-size:13.5px;margin-bottom:20px;">Войдите по телефону или по логину/паролю — как удобнее.</p>
+    <p class="text-muted" style="font-size:13.5px;margin-bottom:16px;">Войдите по телефону или по логину/паролю — как удобнее.</p>
+    <div class="manga-master-bubble" style="margin-bottom:18px;">
+      <img class="manga-avatar" src="static/img/manga/manga-master-avatar.webp" alt="Мастер бокса Автомойки №1">
+      <div class="manga-bubble-body">
+        <span class="bubble-speaker">МАСТЕР БОКСА</span>
+        <p>Войди по номеру — подтянем карту Ханько, твой гараж и историю заездов.</p>
+      </div>
+    </div>
 
     <div class="auth-tabs">
       <div class="auth-tab active" data-tab="phone">По телефону</div>
@@ -137,6 +146,7 @@
 
 <!-- КАБИНЕТ -->
 <div id="cabinetScreen" class="page" style="display:none;">
+  <div class="manga-page-meta" style="margin-bottom:16px;"><span>ЛИЧНОЕ ДЕЛО КЛУБА 159</span><span>БОКС №1 · ЗАКАМСК</span></div>
   <div class="cab-hero">
     <div class="profile-head">
       <div class="avatar" id="cabAvatar">?</div>
@@ -159,6 +169,7 @@
     <h3><span class="section-icon">🍍</span>Клубная ананасовая карта</h3>
     <div class="holo-card-scene" style="margin-bottom:14px;">
       <div class="holo-card">
+        <span class="manga-ssr-tag" aria-hidden="true">SSR · КЛУБ 159</span>
         <div class="holo-card-top">
           <div>
             <div class="holo-brand-chip">CARWASH №1 · ZAKAMSK · 159</div>

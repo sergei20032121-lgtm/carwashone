@@ -15,13 +15,13 @@
 
     let seen = false;
     try {
-      seen = sessionStorage.getItem('carwash1_manga_v34_seen') === '1';
+      seen = sessionStorage.getItem('carwash1_manga_v36_seen') === '1';
     } catch (_) {}
 
     if (seen || reducedMotion()) return;
 
     try {
-      sessionStorage.setItem('carwash1_manga_v34_seen', '1');
+      sessionStorage.setItem('carwash1_manga_v36_seen', '1');
     } catch (_) {}
 
     // Перезапускаем шторку один раз для новой сессии комикс-версии
@@ -184,11 +184,184 @@
     });
   }
 
+  function initHeroEasterEggs() {
+    const hotspot = document.getElementById('heroCarHotspot');
+    const quipBtn = document.getElementById('heroQuipBtn');
+    const gleam = document.getElementById('heroGleamFlash');
+    const quoteEl = document.getElementById('mangaHeroQuote');
+    const sfxBadge = document.querySelector('.hero-sfx');
+    if (!hotspot && !quipBtn) return;
+
+    const quips = [
+      '«Грязь Закамска? Не сегодня. Выкатишься из бокса как с обложки!»',
+      '«Тот самый кирпичный бокс на Магистральной 90/1 — за жёлтыми воротами ждём с 09:00.»',
+      '«Белые 6-спицевые Shogun очистим без кислоты — даже тормозная пыль сдаётся!»',
+      '«Машина с характером достойна ручной кисточки на решётке, шильдах и арках.»',
+      '«На трассе слякоть? Положим твёрдый воск и антидождь — вода сама сбежит с лобового!»',
+      '«6-й ананас даёт −50%, а 12-й — мойку бесплатно. Залетай в Клуб 159!»'
+    ];
+    const sfxPool = ['ピカッ!', 'КЛАК! · ゴゴゴ', 'シュワッ!', 'ドン!'];
+    let idx = 0;
+
+    const triggerEgg = event => {
+      idx = (idx + 1) % quips.length;
+      if (quoteEl) quoteEl.textContent = quips[idx];
+      if (sfxBadge) sfxBadge.textContent = sfxPool[idx % sfxPool.length];
+      if (gleam && !reducedMotion()) {
+        gleam.classList.remove('flashing');
+        void gleam.offsetWidth;
+        gleam.classList.add('flashing');
+      }
+      const rect = event?.currentTarget?.getBoundingClientRect?.();
+      const sx = event?.clientX || (rect ? rect.left + rect.width * 0.5 : window.innerWidth * 0.65);
+      const sy = event?.clientY || (rect ? rect.top + rect.height * 0.4 : 240);
+      spawnMangaSfx(sx, sy, 'ピカッ!');
+    };
+
+    hotspot?.addEventListener('click', triggerEgg);
+    quipBtn?.addEventListener('click', triggerEgg);
+  }
+
+  function initMangaWashInteractive() {
+    const frame = document.getElementById('mangaWashFrame');
+    const range = document.getElementById('mangaWashRange');
+    const pctEl = document.getElementById('mangaWashPct');
+    const sfxEl = document.getElementById('mangaWashSfx');
+    const autoBtn = document.getElementById('mangaWashAutoBtn');
+    if (!frame || !range) return;
+
+    let animFrame = 0;
+    let cleanCutInFired = false;
+
+    const applyValue = raw => {
+      const val = Math.max(0, Math.min(100, Math.round(Number(raw) || 0)));
+      range.value = String(val);
+      frame.style.setProperty('--wash-p', `${val}%`);
+      const isClean = val >= 96;
+      frame.classList.toggle('is-clean', isClean);
+
+      if (pctEl) {
+        pctEl.textContent = isClean ? 'ЧИСТОТА: 100% · БЛЕСК!' : `ЧИСТОТА: ${val}%`;
+      }
+      if (sfxEl) {
+        sfxEl.textContent = isClean ? 'ピカッ!' : (val >= 55 ? 'シュワッ!' : 'Ш-Ш-Ш!');
+      }
+      if (autoBtn) {
+        autoBtn.textContent = isClean ? 'Испачкать снова ↺' : 'Смыть одним движением →';
+      }
+      if (isClean && !cleanCutInFired) {
+        cleanCutInFired = true;
+        triggerMangaCutIn('СМЫВ', 'ЗЕРКАЛЬНЫЙ БЛЕСК!');
+      } else if (!isClean && val < 85) {
+        cleanCutInFired = false;
+      }
+    };
+
+    const animateTo = target => {
+      cancelAnimationFrame(animFrame);
+      const start = Number(range.value || 0);
+      if (reducedMotion() || Math.abs(target - start) < 1) {
+        applyValue(target);
+        return;
+      }
+      const duration = target > start ? 850 : 420;
+      const t0 = performance.now();
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        applyValue(start + (target - start) * eased);
+        if (p < 1) {
+          animFrame = requestAnimationFrame(tick);
+        }
+      };
+      animFrame = requestAnimationFrame(tick);
+    };
+
+    let wipeTimer = 0;
+    range.addEventListener('input', () => {
+      cancelAnimationFrame(animFrame);
+      frame.classList.add('wiping');
+      clearTimeout(wipeTimer);
+      wipeTimer = setTimeout(() => frame.classList.remove('wiping'), 260);
+      applyValue(range.value);
+    });
+    range.addEventListener('pointerup', () => frame.classList.remove('wiping'));
+    range.addEventListener('change', () => frame.classList.remove('wiping'));
+
+    autoBtn?.addEventListener('click', event => {
+      const current = Number(range.value || 0);
+      const next = current >= 96 ? 18 : 100;
+      const rect = autoBtn.getBoundingClientRect();
+      spawnMangaSfx(
+        event.clientX || rect.left + rect.width / 2,
+        event.clientY || rect.top,
+        next === 100 ? 'シュワッ!' : 'ゴゴゴ!'
+      );
+      animateTo(next);
+    });
+
+    applyValue(range.value || 18);
+  }
+
+  function initMangaPanelSequencer() {
+    const targets = document.querySelectorAll(
+      '.manga-narrator, .diag-stage, .diag-recipe, .manga-wash-card, .manga-strip-card, .strip-caption-box, .ba-slider, .holo-card, .finale-grid'
+    );
+    if (!targets.length) return;
+
+    if (reducedMotion() || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('manga-shown'));
+      return;
+    }
+
+    targets.forEach((el, idx) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        el.classList.add('manga-shown');
+      } else {
+        el.classList.add('manga-seq');
+        el.style.setProperty('--seq-d', `${(idx % 3) * 75}ms`);
+      }
+    });
+
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('manga-shown');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    document.querySelectorAll('.manga-seq:not(.manga-shown)').forEach(el => io.observe(el));
+  }
+
+  function initBeforeAfterSfx() {
+    document.querySelectorAll('[data-ba-slider]').forEach(slider => {
+      let wipeTimer = null;
+      const activate = () => {
+        slider.classList.add('wiping');
+        clearTimeout(wipeTimer);
+        wipeTimer = setTimeout(() => slider.classList.remove('wiping'), 260);
+      };
+      slider.addEventListener('pointerdown', activate);
+      slider.addEventListener('pointermove', event => {
+        if (event.buttons > 0 || event.pointerType === 'touch') activate();
+      });
+    });
+  }
+
   function boot() {
     initMangaOpeningShutter();
     initWeatherSpeechBubble();
+    initHeroEasterEggs();
+    initMangaWashInteractive();
     initRitualComicDirector();
     initDiagAndActionSfx();
+    initMangaPanelSequencer();
+    initBeforeAfterSfx();
   }
 
   if (document.readyState === 'loading') {
