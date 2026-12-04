@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6cf46"><meta name="description" content="С дороги — в кадр. Интерактивная манга Автомойки №1 с видео настоящего бокса в Закамске.">
+  <title>С дороги — в кадр. Автомойка №1</title>
+  <link rel="icon" href="assets/logo.webp"><link rel="preload" href="assets/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css"><script src="site.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">К содержанию</a>
+<header class="top"><div class="wrap top-inner">
+  <a class="brand" href="#home"><img src="assets/logo.webp" width="36" height="36" alt=""><span>АВТОМОЙКА №1<small>ПЕРМЬ · ЗАКАМСК</small></span></a>
+  <nav aria-label="Разделы"><a href="#inspect">Осмотр</a><a href="#reveal">Смыв</a><button type="button" data-prices>Цены</button></nav>
+  <button type="button" class="btn red" data-book="full">Выбрать время</button>
+</div></header>
+<main id="main">
+  <section class="cover wrap" id="home" aria-labelledby="coverTitle">
+    <div class="edition"><span>АВТОМОЙКА №1 ПРЕДСТАВЛЯЕТ</span><span>ЗАКАМСК, МАГИСТРАЛЬНАЯ 90/1</span></div>
+    <div class="cover-grid">
+      <div class="cover-main panel">
+        <img class="cover-art" src="assets/cover.webp" width="1376" height="768" fetchpriority="high" alt="Бирюзовый Mark II у кирпичного бокса с жёлтыми воротами">
+        <div class="cover-title"><p class="tag dark">ИСТОРИЯ ОДНОГО ЗАЕЗДА</p><h1 id="coverTitle">С дороги —<br><em>в кадр.</em></h1></div>
+        <span class="sfx cover-sfx" aria-hidden="true">КЛАК!</span>
+        <div class="cover-caption"><p>Мойка, химчистка и детейлинг.<br>Дальше — твоя история.</p><div class="actions"><a class="btn yellow" href="#inspect">Начать осмотр</a><button type="button" class="btn white" data-prices>Посмотреть цены</button></div></div>
+        <span class="car-note">TOYOTA MARK II · JZX90</span>
+      </div>
+      <div class="cover-side">
+        <figure class="panel side-shot"><img src="assets/foam.webp" width="540" height="960" alt="Настоящий Mark II под слоем пены в боксе" class="tone"><div class="raster" aria-hidden="true"></div><figcaption>СНАЧАЛА — ПЕНА.</figcaption></figure>
+        <figure class="panel side-shot second-shot"><img src="assets/wheel.webp" width="540" height="960" alt="Белый диск и чистый бирюзовый кузов"><figcaption>ПОТОМ — БЛЕСК.</figcaption></figure>
+      </div>
+    </div>
+    <div class="cover-bottom"><p>Нарисованная история. Настоящий бокс.</p><span>ЛИСТАЙ — МАШИНА УЖЕ ВНУТРИ</span></div>
+  </section>
+
+  <section class="inspection wrap section" id="inspect" aria-labelledby="inspectTitle">
+    <div class="section-heading"><div><p class="eyebrow">МАСТЕР СМОТРИТ</p><h2 id="inspectTitle">Каждой детали —<br>свой подход.</h2></div><p class="section-intro">Выбери зону. Мастер подскажет,<br>с чего начать.</p></div>
+    <div class="inspect-grid">
+      <div class="panel car-sheet">
+        <div class="sheet-top"><span>ЛИСТ ОСМОТРА</span><div class="switch" aria-label="Зона осмотра"><button type="button" data-view="body" aria-pressed="true">Кузов</button><button type="button" data-view="inside" aria-pressed="false">Салон</button></div></div>
+        <div class="car-diagram"><img id="diagramImage" src="assets/exterior.webp" width="1040" height="585" loading="lazy" alt="Toyota Mark II в профиль"><div id="pins"></div><span class="detail-cue" aria-hidden="true">ТАПНИ ПО ДЕТАЛИ</span></div>
+        <div class="zone-choices" id="zoneChoices" aria-label="Выбрать деталь"></div>
+      </div>
+      <aside class="inspect-aside">
+        <div class="master"><img src="assets/master.webp" width="64" height="64" alt="Мастер — персонаж манги" loading="lazy"><div class="speech"><b>МАСТЕР БОКСА</b><p id="masterQuote" aria-live="polite"></p></div></div>
+        <div class="panel receipt"><p class="eyebrow">ПОДХОДЯЩИЙ УХОД</p><h3 id="serviceName"></h3><p class="price" id="servicePrice"></p><p class="estimate">Ориентир из прайса проекта. Состав работ уточняем при осмотре.</p><button class="btn red" type="button" id="serviceBook" data-book="full">Выбрать время</button><a href="#reveal" class="text-link">Посмотреть результат</a></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="reveal-section section" id="reveal" aria-labelledby="revealTitle"><div class="wrap">
+    <div class="section-heading"><div><p class="eyebrow">ТОТ САМЫЙ СМЫВ</p><h2 id="revealTitle">Из туши.<br><em>В жизнь.</em></h2></div><p class="section-intro">Смой рисунок —<br>под ним оживёт реальный Mark II.</p></div>
+    <div class="reveal-layout">
+      <div class="reveal-copy">
+        <div class="speech large-speech"><p>«Твоя очередь.<br>Возьми пистолет<br>и проведи по кадру».</p></div>
+        <div class="reveal-tools"><button type="button" id="sprayToggle" class="btn yellow" aria-pressed="false">Взять пистолет</button><button type="button" id="autoWash" class="btn white">Смыть одним движением</button></div>
+        <label class="range-label" for="washRange">Сколько рисунка смыто <output id="washOutput">0%</output></label><input id="washRange" type="range" min="0" max="100" value="0" aria-label="Смыть рисунок с видеокадра">
+        <p class="reveal-status" id="revealStatus" role="status">Пока это рисунок. Проведи по нему струёй.</p>
+        <div class="reveal-after" id="afterReveal" hidden><button type="button" id="replayVideo" class="btn yellow">Повторить видео</button><button type="button" id="resetWash" class="text-button">Вернуть тушь</button></div>
+        <p class="source-note">Живой фрагмент из вашего ролика.<br>@carwash_one_zkm · ВК Клипы</p>
+      </div>
+      <div class="reveal-frame panel" id="revealFrame">
+        <video id="revealVideo" width="540" height="960" muted playsinline preload="none" poster="assets/wheel.webp" aria-label="Видео чистого диска и кузова Mark II"><source src="assets/wheel.mp4" type="video/mp4"></video>
+        <canvas id="inkCanvas" width="540" height="960" aria-hidden="true"></canvas>
+        <span class="reveal-label tag dark" id="frameLabel">КАДР ЖДЁТ СТРУЮ</span><span class="sfx wash-sfx" aria-hidden="true">Ш-Ш-Ш!</span><div class="spray-cursor" aria-hidden="true"></div>
+        <span class="live-stamp" id="liveStamp" aria-hidden="true">ВОТ ТЕПЕРЬ<br>В КАДР!</span><button type="button" class="finish-spray" id="finishSpray" hidden>Закончить смыв</button>
+      </div>
+      <figure class="reveal-inset panel"><img src="assets/foam.webp" width="540" height="960" loading="lazy" alt="Пена покрывает бирюзовый кузов" class="tone"><div class="raster" aria-hidden="true"></div><figcaption>РЕАГЕНТЫ ОСТАЮТСЯ ЗДЕСЬ.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="work-section wrap section" id="box" aria-labelledby="boxTitle">
+    <div class="section-heading"><div><p class="eyebrow">ПО ТУ СТОРОНУ ЖЁЛТЫХ ВОРОТ</p><h2 id="boxTitle">Место знакомое.<br>Кадры — живые.</h2></div></div>
+    <div class="work-spread">
+      <figure class="panel video-panel"><video id="foamVideo" muted playsinline preload="none" poster="assets/foam.webp" width="540" height="960" aria-label="Кузов Mark II в пене"><source src="assets/foam.mp4" type="video/mp4"></video><button type="button" class="video-toggle" data-video="foamVideo" aria-label="Включить видео пены">Смотреть пену</button><figcaption>ГУСТАЯ ПЕНА. КРУПНЫЙ ПЛАН.</figcaption></figure>
+      <figure class="panel video-panel"><video id="insideVideo" muted playsinline preload="none" poster="assets/inside.webp" width="540" height="960" aria-label="Настоящий бокс с лампами, шторами и Mark II"><source src="assets/inside.mp4" type="video/mp4"></video><button type="button" class="video-toggle" data-video="insideVideo" aria-label="Включить видео бокса">Заглянуть в бокс</button><figcaption>ЛАМПЫ. МОКРЫЙ ПОЛ. НАШ MARK II.</figcaption></figure>
+      <div class="work-note"><span class="ink-star" aria-hidden="true">✦</span><h3>Детали<br>решают.</h3><p>Диски, арки, пороги и салон — выбери уход под свою задачу.</p><button class="btn dark" type="button" data-prices>Открыть прайс</button></div>
+    </div>
+  </section>
+
+  <section class="finale wrap" id="exit" aria-labelledby="exitTitle"><div class="finale-panel panel"><img src="assets/finale.webp" width="1376" height="768" alt="Чистый Mark II выезжает из бокса, красные фонари светятся в сумерках" loading="lazy"><div class="finale-copy"><p class="tag yellow-tag">ДО СЛЕДУЮЩЕГО ЗАЕЗДА</p><h2 id="exitTitle">Чистая машина.<br><em>Дальше —<br>твоя история.</em></h2><p>Пермь · Магистральная, 90/1</p><div class="actions"><button class="btn yellow" type="button" data-book="full">Выбрать время</button><a class="btn white" href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут в 2ГИС</a></div></div></div></section>
+</main>
+<footer class="wrap foot"><span>АВТОМОЙКА №1 · ЗАКАМСК</span><span>КОНЦЕПТ · ДЕМО-ЗАПИСЬ</span></footer>
+<nav class="mobile-nav" aria-label="Быстрые действия"><button type="button" data-prices>Цены</button><a href="#reveal">Смыв</a><button class="book-mobile" type="button" data-book="full">Выбрать время</button></nav>
+
+<dialog id="pricesDialog" class="popup panel" aria-labelledby="pricesTitle"><header class="popup-head"><div><p class="eyebrow">ЛИСТ УХОДА</p><h2 id="pricesTitle">Прайс</h2></div><form method="dialog"><button class="close" aria-label="Закрыть" type="submit">×</button></form></header><p class="popup-hint">Цены из прайса проекта для демонстрации.</p><div id="priceList"></div></dialog>
+<dialog id="bookDialog" class="popup panel" aria-labelledby="bookTitle"><header class="popup-head"><div><p class="eyebrow">БОКС №1</p><h2 id="bookTitle">Демо-запись</h2></div><form method="dialog"><button class="close" aria-label="Закрыть" type="submit">×</button></form></header><form id="bookingForm"><p class="popup-hint">Попробуй сценарий с примерными окнами.</p><label class="field">Услуга<select id="bookingService" required></select></label><fieldset><legend>День</legend><div class="choices"><label><input type="radio" name="day" value="Сегодня" checked><span>Сегодня</span></label><label><input type="radio" name="day" value="Завтра"><span>Завтра</span></label></div></fieldset><fieldset><legend>Время</legend><div id="bookingTimes" class="choices times"></div></fieldset><button type="submit" id="bookingConfirm" class="btn red" disabled>Подтвердить в демо</button></form><div class="booking-done" id="bookingDone" hidden><span class="stamp" aria-hidden="true">ПРИНЯТО<br>БОКС №1</span><h3 id="bookingDoneTitle" tabindex="-1">Заявка в демо готова.</h3><p id="bookingSummary"></p><form method="dialog"><button type="submit" class="btn yellow">Вернуться к истории</button></form></div></dialog>
+</body>
+</html>
