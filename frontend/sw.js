@@ -1,4 +1,4 @@
-const CACHE = 'carwash-one-v51';
+const CACHE = 'carwash-one-v52';
 const STATIC_ASSETS = [
   '/site/',
   '/site/cabinet.html',
