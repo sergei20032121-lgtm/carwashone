@@ -174,32 +174,21 @@
 <link rel="stylesheet" href="static/css/bundle-v1.css">
 <link rel="stylesheet" href="static/css/experience-v31.css">
 <link rel="stylesheet" href="static/css/jdm-atelier-v32.css">
-<link rel="stylesheet" href="static/css/manga-comic-v33.css">
+<link rel="stylesheet" href="static/css/manga-comic-v33.css?v=44">
+<link rel="stylesheet" href="static/css/manga-prologue-v43.css?v=44">
 </head>
-<body class="manga-mode">
+<body class="manga-mode has-prologue">
 
 <div class="jp-scroll-bar" aria-hidden="true"></div>
-<div class="manga-cutin" id="mangaCutIn" aria-hidden="true">
-  <span class="manga-cutin-tag" id="mangaCutInTag">БОКС №1</span>
-  <b id="mangaCutInText">ДИАГНОСТИКА</b>
-</div>
-<div class="atelier-curtain" id="atelierCurtain" aria-hidden="true">
-  <div class="atelier-door atelier-door-left"></div>
-  <div class="atelier-door atelier-door-right"></div>
-  <div class="atelier-curtain-mark">
-    <div class="atelier-curtain-seal">№1</div>
-    <div class="atelier-curtain-kana">第壱話 · АВТОМОЙКА №1 · ЗАКАМСК 159</div>
-    <div class="atelier-curtain-ep">«ЧИСТЫЙ МАРК — ГОРДОСТЬ РАЙОНА»</div>
-  </div>
-</div>
-<aside class="jp-chapter-rail" id="jpChapterRail" aria-label="Навигация по главам">
-  <a href="#top" data-chapter="top" class="active" title="Пролог">序</a>
-  <a href="#pick" data-chapter="pick" title="Диагностика">壱</a>
-  <a href="#gallery" data-chapter="gallery" title="Работы">弐</a>
-  <a href="#services" data-chapter="services" title="Прайс">参</a>
-  <a href="#ritual" data-chapter="ritual" title="Ритуал">肆</a>
-  <a href="#loyalty" data-chapter="loyalty" title="Карта">伍</a>
-  <a href="#contacts" data-chapter="contacts" title="Финал">終</a>
+<aside class="jp-chapter-rail" id="jpChapterRail" aria-label="Навигация по страницам">
+  <a href="#top" data-chapter="top" data-spread-target="0" data-label="Обложка" class="active" title="Обложка">01</a>
+  <a href="#pick" data-chapter="pick" data-spread-target="1" data-label="Осмотр" title="Осмотр">02</a>
+  <a href="#mangaStrip" data-chapter="mangaStrip" data-spread-target="2" data-label="Один заезд" title="Один заезд">03</a>
+  <a href="#ba-compare" data-chapter="ba-compare" data-spread-target="3" data-label="Работы" title="Работы">04</a>
+  <a href="#services" data-chapter="services" data-spread-target="4" data-label="Прайс" title="Прайс">05</a>
+  <a href="#ritual" data-chapter="ritual" data-spread-target="5" data-label="Как моем" title="Как моем">06</a>
+  <a href="#loyalty" data-chapter="loyalty" data-spread-target="6" data-label="Карта" title="Карта">07</a>
+  <a href="#contacts" data-chapter="contacts" data-spread-target="7" data-label="Контакты" title="Контакты">08</a>
 </aside>
 
 <nav class="nav">
@@ -209,12 +198,16 @@
       <span><b>Автомойка №1</b><small>Пермь · Закамск</small></span>
     </a>
     <div class="navlinks">
-      <a href="#pick">Подбор ухода</a>
+      <a href="#pick">Подбор</a>
       <a href="#services">Услуги</a>
-      <a href="#ritual">Как работаем</a>
-      <a href="#loyalty">Ананасы</a>
+      <a href="#ritual">Как моем</a>
+      <a href="#loyalty">Карта</a>
       <a href="cabinet.html">Кабинет</a>
       <a href="#contacts">Контакты</a>
+    </div>
+    <div class="reading-mode-switch" id="readingModeSwitch" role="group" aria-label="Режим чтения">
+      <button type="button" data-reading-mode="book" class="active" aria-pressed="true">Комикс</button>
+      <button type="button" data-reading-mode="scroll" aria-pressed="false">Лента</button>
     </div>
     <a href="cabinet.html" class="nav-mobile-cabinet">Кабинет</a>
     <a href="#booking" class="btn btn-primary" style="padding:10px 20px;font-size:13.5px;">Записаться</a>
@@ -242,43 +235,149 @@
 </div>
 
 <button class="booking-backdrop" id="bookingBackdrop" aria-label="Закрыть форму записи"></button>
+<div class="book-widget" id="bookWidget" role="dialog" aria-modal="true" aria-labelledby="bookWidgetTitle">
+  <button class="booking-close" id="bookingClose" aria-label="Закрыть">×</button>
+  <h3 id="bookWidgetTitle">Быстрая запись</h3>
+  <div class="stepper" id="bookStepper">
+    <div class="step active" data-step="1"><div class="dot">1</div><span class="label">Услуга</span></div>
+    <div class="line" id="line1"></div>
+    <div class="step" data-step="2"><div class="dot">2</div><span class="label">Телефон</span></div>
+    <div class="line" id="line2"></div>
+    <div class="step" data-step="3"><div class="dot">3</div><span class="label">Код</span></div>
+  </div>
+
+  <div id="stepBooking">
+    <div class="field">
+      <label for="serviceSelect">Услуга</label>
+      <select id="serviceSelect"></select>
+    </div>
+    <div class="field">
+      <label>Выберите день</label>
+      <div class="booking-days" id="bookingDays"></div>
+    </div>
+    <div class="field">
+      <label>Свободное время</label>
+      <div class="booking-slots" id="bookingSlots"><span class="slots-hint">Сначала выберите день</span></div>
+      <input type="hidden" id="dateTimeInput">
+    </div>
+    <div class="field" id="bookingCarField" style="display:none;">
+      <label for="bookingCarSelect">Автомобиль</label>
+      <select id="bookingCarSelect"></select>
+    </div>
+    <div class="field">
+      <label for="bookingComment">Комментарий (необязательно)</label>
+      <input type="text" id="bookingComment" maxlength="200" placeholder="Например: битум на порогах, уборка багажника">
+    </div>
+    <button class="btn btn-primary" style="width:100%;" id="continueBookingBtn">Далее — подтвердить по SMS →</button>
+    <p class="hint" style="margin-top:10px;margin-bottom:0;">Бонусная карта и история моек — в <a href="cabinet.html" style="color:var(--exp-aqua);font-weight:700;">личном кабинете →</a></p>
+    <div class="booking-success" id="bookingSuccess">
+      <div class="manga-success-head">
+        <img class="manga-avatar manga-success-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
+        <div class="booking-success-mark">✓</div>
+      </div>
+      <small>ЗАКАЗ-НАРЯД ОФОРМЛЕН</small>
+      <h4 id="bookingSuccessService">Ждём вас</h4>
+      <p id="bookingSuccessDate"></p>
+      <div class="booking-success-actions">
+        <button type="button" class="btn btn-primary" id="downloadCalendarBtn">Добавить в календарь</button>
+        <a class="btn btn-outline" href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
+        <a class="btn btn-outline" href="cabinet.html">Открыть кабинет</a>
+      </div>
+      <button type="button" class="booking-again" id="bookAgainBtn">Записать ещё один автомобиль</button>
+    </div>
+  </div>
+
+  <div id="stepPhone" style="display:none;">
+    <div class="booking-summary-pill">
+      <div><b id="summaryService1">Услуга</b><span id="summaryTime1">—</span></div>
+      <button type="button" class="booking-summary-edit" id="editSelectionBtn">Изменить</button>
+    </div>
+    <div class="field">
+      <label for="phoneInput">Номер телефона</label>
+      <input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00">
+    </div>
+    <label class="consent-check">
+      <input type="checkbox" id="phoneConsent">
+      <span>Согласен на <a href="consent.html" target="_blank" rel="noopener">обработку персональных данных</a>
+      и получение сервисного SMS-кода. Ознакомился с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</span>
+    </label>
+    <button class="btn btn-primary" style="width:100%;" id="sendCodeBtn">Получить код по смс</button>
+  </div>
+
+  <div id="stepCode" style="display:none;">
+    <div class="booking-summary-pill">
+      <div><b id="summaryService2">Услуга</b><span id="summaryTime2">—</span></div>
+      <button type="button" class="booking-summary-edit" id="editSelectionBtn2">Изменить</button>
+    </div>
+    <div class="field">
+      <label for="codeInput">Код из смс</label>
+      <div class="otp-row">
+        <input type="text" id="codeInput" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="000000">
+        <button class="btn btn-outline" id="resendBtn">Ещё раз</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" id="verifyCodeBtn">Подтвердить и записаться</button>
+  </div>
+
+  <div class="book-status" id="bookStatus"></div>
+</div>
+
+<main id="comicStage" class="comic-stage">
+<div class="comic-spread is-active" data-spread="0" data-spread-title="Обложка" data-spread-ids="top">
 <header class="hero" id="top">
-  <div class="car-inspection-light" id="carInspectionLight" aria-hidden="true"></div>
-  <div class="hero-jp-stamp" aria-hidden="true">第壱話 · МАГИСТРАЛЬНАЯ 90/1 · ЗАКАМСК</div>
-  <div class="manga-sfx-float hero-sfx" aria-hidden="true">ゴゴゴ</div>
+  <div class="prologue-stage" id="prologueStage" aria-hidden="true">
+    <div class="pl-layer pl-clean"></div>
+    <div class="pl-wash-wrap">
+      <div class="pl-layer pl-dirty"></div>
+      <canvas class="pl-rain" id="prologueRain"></canvas>
+      <div class="pl-layer pl-foam"></div>
+    </div>
+    <div class="pl-lines-wrap">
+      <div class="pl-layer pl-paper"></div>
+      <div class="pl-layer pl-sketch"></div>
+      <div class="pl-layer pl-ink"></div>
+    </div>
+    <div class="pl-rinse-edge"></div>
+    <div class="pl-shine"></div>
+  </div>
+  <div class="prologue-fx" id="prologueFx" aria-hidden="true">
+    <div class="pl-speedlines"></div>
+    <div class="pl-neon"></div>
+    <span class="pl-sfx pl-sfx-foam">ПШШШ!</span>
+    <span class="pl-sfx pl-sfx-shine">ВЖУХ!</span>
+  </div>
+  <div class="prologue-ui">
+    <div class="pl-dock" id="prologueDock">
+      <span class="pl-step" id="prologueStep">01 · НАБРОСОК</span>
+      <div class="pl-bar" aria-hidden="true"><i id="prologueBar"></i></div>
+      <span class="pl-cue"><span class="pl-cue-wheel">Крути колесо</span><span class="pl-cue-touch">Свайп вверх</span></span>
+      <button type="button" class="pl-skip" id="prologueSkip">Пропустить →</button>
+    </div>
+    <button type="button" class="pl-replay" id="prologueReplay" aria-label="Показать пролог ещё раз">↺ Пролог</button>
+  </div>
+  <div class="hero-garage-shutter" id="heroGarageShutter" aria-hidden="true">
+    <div class="hero-shutter-slats"></div>
+  </div>
+  <div class="hero-lamp-flash" id="heroLampFlash" aria-hidden="true"></div>
+  <div class="hero-steam-layer" aria-hidden="true"></div>
+  <button type="button" class="hero-headlight-trigger" id="heroHeadlightTrigger" aria-label="Моргнуть фарами Mark II">
+    <span class="hero-headlight-glint" aria-hidden="true"></span>
+  </button>
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="jp-hanko-seal" aria-hidden="true">№1</span>ТОМ 01 · АВТОМОЙКА №1 · ЗАКАМСК</div>
-      <h1>Моем. Бережём. <em>Доводим до идеала.</em></h1>
-      <p class="lead">Кузов, салон, химчистка и детейлинг. Сразу показываем цены и свободное время — записаться можно прямо здесь.</p>
+      <div class="eyebrow"><span class="jp-hanko-seal" aria-hidden="true">№1</span>МАГИСТРАЛЬНАЯ 90/1 · ЗАКАМСК · 09:00–22:00</div>
+      <h1>МОЙКА И ДЕТЕЙЛИНГ<br><em>В ЗАКАМСКЕ.</em></h1>
+      <p class="lead">Бесконтактная мойка, химчистка и полировка на Магистральной, 90/1. Цены и свободные окна — прямо на сайте.</p>
       <div class="manga-hero-bubble" id="mangaHeroBubble" aria-live="polite">
         <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1">
         <div class="manga-bubble-body">
-          <span class="bubble-tag">БОКС №1 · ПРЯМОЙ ЭФИР</span>
-          <p id="mangaHeroQuote">«Грязь Закамска? Не сегодня. Выкатишься из бокса как с обложки!»</p>
+          <span class="bubble-tag">МАСТЕР БОКСА</span>
+          <p id="mangaHeroQuote">«Заезжай на Магистральную, 90/1 — посмотрим кузов при свете и назовём цену до начала.»</p>
         </div>
       </div>
       <div class="hero-cta">
-        <a href="#booking" class="btn btn-primary btn-magnetic">Записаться на мойку</a>
-        <a href="#services" class="btn btn-ghost btn-magnetic">Услуги и цены</a>
-      </div>
-      <div class="weather-hud" id="weatherHud" aria-live="polite">
-        <div class="weather-hud-top">
-          <span class="weather-pill" id="weatherTemp">⛅ Пермь · Закамск</span>
-          <span class="weather-index-wrap">Индекс чистоты <b id="weatherIndexNum">—</b><span class="weather-index-bar"><i id="weatherIndexFill"></i></span></span>
-        </div>
-        <div class="weather-hud-body">
-          <div class="weather-hud-copy">
-            <b id="weatherVerdict">Оцениваем погоду на Магистральной…</b>
-            <p id="weatherAdvice">Подбираем оптимальную программу под сегодняшние дороги Закамска.</p>
-            <div class="weather-box-status" id="weatherBoxStatus"><i class="dot"></i><span>Ежедневно 09:00–22:00</span></div>
-          </div>
-          <button type="button" class="weather-action-btn" id="weatherActionBtn">Выбрать услугу →</button>
-        </div>
-      </div>
-      <div class="load-pulse" id="loadPulse" style="color:#C9C2AF;margin-bottom:16px;">
-        <span class="load-dot low" id="loadDot"></span>
-        <span id="loadText">Проверяем загруженность…</span>
+        <a href="#booking" class="btn btn-primary">Записаться на мойку</a>
+        <a href="#services" class="btn btn-ghost">Услуги и цены</a>
       </div>
       <div class="hero-slots" id="heroSlots" aria-live="polite">
         <div class="hero-slots-head">
@@ -287,136 +386,81 @@
         </div>
         <div class="hero-slots-list" id="heroSlotsList"><i></i><i></i><i></i></div>
       </div>
-      <div class="gis-card" id="gisCard">
-        <div class="gis-badge gis-logo" aria-label="2ГИС">
-          <svg viewBox="0 0 72 42" role="img" aria-hidden="true">
-            <rect width="72" height="42" rx="9" fill="#19aa55"/>
-            <path d="M18 11.5a8.5 8.5 0 1 1-5.9 14.6l3.2-3.2a4 4 0 1 0-.8-5.5l-4-2.2A8.5 8.5 0 0 1 18 11.5Z" fill="#fff"/>
-            <text x="30" y="27.5" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="700">2ГИС</text>
-          </svg>
-        </div>
-        <div class="gis-info">
-          <b>Магистральная, 90/1</b>
-          <span id="gisAddressLine"><a href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener" style="color:#56D7D8;">Маршрут и отзывы в 2ГИС →</a></span>
-        </div>
-        <div class="gis-rating">
-          <b id="gisRating">—</b>
-          <span id="gisReviewsCount">рейтинг скоро</span>
-        </div>
-      </div>
-      <div class="busy-hours-panel" style="margin-top:18px;">
-        <p style="font-size:11.5px;color:#8A8371;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Обычная загрузка по часам</p>
-        <div class="busy-hours-bar" id="busyHoursBar"></div>
-      </div>
-      <div class="hero-promise" aria-label="Наши преимущества">
-        <div><b>01</b>Цена известна заранее</div>
-        <div><b>02</b>Не пропускаем мелочи</div>
-        <div><b>03</b>Запись без звонка</div>
-      </div>
     </div>
-
-    <div class="book-widget" id="bookWidget" role="dialog" aria-modal="true" aria-labelledby="bookWidgetTitle">
-      <button class="booking-close" id="bookingClose" aria-label="Закрыть">×</button>
-      <h3 id="bookWidgetTitle">Быстрая запись</h3>
-      <div class="stepper" id="bookStepper">
-        <div class="step active" data-step="1"><div class="dot">1</div><span class="label">Услуга</span></div>
-        <div class="line" id="line1"></div>
-        <div class="step" data-step="2"><div class="dot">2</div><span class="label">Телефон</span></div>
-        <div class="line" id="line2"></div>
-        <div class="step" data-step="3"><div class="dot">3</div><span class="label">Код</span></div>
-      </div>
-
-      <div id="stepBooking">
-        <div class="field">
-          <label for="serviceSelect">Услуга</label>
-          <select id="serviceSelect"></select>
-        </div>
-        <div class="field">
-          <label>Выберите день</label>
-          <div class="booking-days" id="bookingDays"></div>
-        </div>
-        <div class="field">
-          <label>Свободное время</label>
-          <div class="booking-slots" id="bookingSlots"><span class="slots-hint">Сначала выберите день</span></div>
-          <input type="hidden" id="dateTimeInput">
-        </div>
-        <div class="field" id="bookingCarField" style="display:none;">
-          <label for="bookingCarSelect">Автомобиль</label>
-          <select id="bookingCarSelect"></select>
-        </div>
-        <div class="field">
-          <label for="bookingComment">Комментарий (необязательно)</label>
-          <input type="text" id="bookingComment" maxlength="200" placeholder="Например: битум на порогах, уборка багажника">
-        </div>
-        <button class="btn btn-primary" style="width:100%;" id="continueBookingBtn">Далее — подтвердить по SMS →</button>
-        <p class="hint" style="margin-top:10px;margin-bottom:0;">Бонусная карта и история моек — в <a href="cabinet.html" style="color:var(--exp-aqua);font-weight:700;">личном кабинете →</a></p>
-        <div class="booking-success" id="bookingSuccess">
-          <div class="manga-success-head">
-            <img class="manga-avatar manga-success-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
-            <div class="booking-success-mark">✓</div>
-          </div>
-          <small>ЗАКАЗ-НАРЯД ОФОРМЛЕН</small>
-          <h4 id="bookingSuccessService">Ждём вас</h4>
-          <p id="bookingSuccessDate"></p>
-          <div class="booking-success-actions">
-            <button type="button" class="btn btn-primary" id="downloadCalendarBtn">Добавить в календарь</button>
-            <a class="btn btn-outline" href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
-            <a class="btn btn-outline" href="cabinet.html">Открыть кабинет</a>
-          </div>
-          <button type="button" class="booking-again" id="bookAgainBtn">Записать ещё один автомобиль</button>
-        </div>
-      </div>
-
-      <div id="stepPhone" style="display:none;">
-        <div class="booking-summary-pill">
-          <div><b id="summaryService1">Услуга</b><span id="summaryTime1">—</span></div>
-          <button type="button" class="booking-summary-edit" id="editSelectionBtn">Изменить</button>
-        </div>
-        <div class="field">
-          <label for="phoneInput">Номер телефона</label>
-          <input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00">
-        </div>
-        <label class="consent-check">
-          <input type="checkbox" id="phoneConsent">
-          <span>Согласен на <a href="consent.html" target="_blank" rel="noopener">обработку персональных данных</a>
-          и получение сервисного SMS-кода. Ознакомился с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</span>
-        </label>
-        <button class="btn btn-primary" style="width:100%;" id="sendCodeBtn">Получить код по смс</button>
-      </div>
-
-      <div id="stepCode" style="display:none;">
-        <div class="booking-summary-pill">
-          <div><b id="summaryService2">Услуга</b><span id="summaryTime2">—</span></div>
-          <button type="button" class="booking-summary-edit" id="editSelectionBtn2">Изменить</button>
-        </div>
-        <div class="field">
-          <label for="codeInput">Код из смс</label>
-          <div class="otp-row">
-            <input type="text" id="codeInput" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="000000">
-            <button class="btn btn-outline" id="resendBtn">Ещё раз</button>
-          </div>
-        </div>
-        <button class="btn btn-primary" style="width:100%;" id="verifyCodeBtn">Подтвердить и записаться</button>
-      </div>
-
-      <div class="book-status" id="bookStatus"></div>
-    </div>
-
   </div>
 </header>
+</div>
+
+<div class="comic-spread" data-spread="1" data-spread-title="Осмотр кузова" data-spread-ids="boxBulletin,pick">
 
 <div class="jp-divider on-light" aria-hidden="true">
-  <span class="jp-divider-kanji">第壱話 / ГЛАВА 01 · ДИАГНОСТИКА</span>
+  <span class="jp-divider-kanji">СТР. 02 · ОСМОТР</span>
   <span class="jp-divider-line"></span>
-  <span class="jp-divider-tag">X-RAY · MARK II JZX90 · КУЗОВ И САЛОН</span>
+  <span class="jp-divider-tag">КУЗОВ И САЛОН · MARK II JZX90</span>
 </div>
+
+<section class="box-bulletin" id="boxBulletin" aria-label="Сводка бокса">
+  <div class="wrap box-bulletin-grid">
+    <div class="weather-hud" id="weatherHud" aria-live="polite">
+      <div class="weather-hud-top">
+        <span class="weather-pill" id="weatherTemp"><svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.4 11a4 4 0 0 1 .1 8Z"/></svg><span>Пермь · Закамск</span></span>
+        <span class="weather-index-wrap">Погода на дорогах <b id="weatherIndexNum">—</b><span class="weather-index-bar"><i id="weatherIndexFill"></i></span></span>
+      </div>
+      <div class="weather-hud-body">
+        <div class="weather-hud-copy">
+          <b id="weatherVerdict">Загружаем погоду…</b>
+          <p id="weatherAdvice">Проверяем условия на дорогах.</p>
+          <div class="weather-box-status" id="weatherBoxStatus"><i class="dot"></i><span>Ежедневно 09:00–22:00</span></div>
+        </div>
+        <button type="button" class="weather-action-btn" id="weatherActionBtn">Выбрать услугу →</button>
+      </div>
+    </div>
+
+    <div class="bulletin-meta">
+      <div class="bulletin-row">
+        <div class="load-pulse" id="loadPulse">
+          <span class="load-dot low" id="loadDot"></span>
+          <span id="loadText">Проверяем загруженность…</span>
+        </div>
+        <div class="gis-card" id="gisCard">
+          <div class="gis-badge gis-logo" aria-label="2ГИС">
+            <svg viewBox="0 0 72 42" role="img" aria-hidden="true">
+              <rect width="72" height="42" rx="9" fill="#19aa55"/>
+              <path d="M18 11.5a8.5 8.5 0 1 1-5.9 14.6l3.2-3.2a4 4 0 1 0-.8-5.5l-4-2.2A8.5 8.5 0 0 1 18 11.5Z" fill="#fff"/>
+              <text x="30" y="27.5" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="700">2ГИС</text>
+            </svg>
+          </div>
+          <div class="gis-info">
+            <b>Магистральная, 90/1</b>
+            <span id="gisAddressLine"><a href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener">Маршрут и отзывы в 2ГИС →</a></span>
+          </div>
+          <div class="gis-rating">
+            <b id="gisRating">—</b>
+            <span id="gisReviewsCount">рейтинг скоро</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="busy-hours-panel">
+        <p class="busy-hours-title">Обычная загрузка по часам</p>
+        <div class="busy-hours-bar" id="busyHoursBar"></div>
+      </div>
+
+      <div class="hero-promise" aria-label="Условия работы">
+        <div><b>09:00–22:00</b>Каждый день без выходных</div>
+        <div><b>Прайс сразу</b>Цена известна до мойки</div>
+        <div><b>Бонусная карта</b>6-я −50%, 12-я бесплатно</div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="care-picker" id="pick">
   <div class="care-picker-wrap">
     <div class="pick-mode-bar">
-      <div class="kicker">01 / Подбор ухода</div>
+      <div class="kicker">Подбор услуг</div>
       <div class="pick-mode-tabs">
-        <button type="button" class="active" id="pickModeDiagBtn">Карта кузова (тапни, где болит)</button>
+        <button type="button" class="active" id="pickModeDiagBtn">Карта кузова</button>
         <button type="button" id="pickModeQuizBtn">Калькулятор (3 шага)</button>
       </div>
     </div>
@@ -424,7 +468,7 @@
     <div class="diag-shell" id="diagPanel">
       <div class="diag-stage">
         <div class="diag-stage-head">
-          <h3>Тапни, что беспокоит</h3>
+          <h3>Отметьте проблемные зоны</h3>
           <div class="diag-view-tabs">
             <button type="button" class="active" id="diagViewExterior">Кузов</button>
             <button type="button" id="diagViewInterior">Салон</button>
@@ -434,19 +478,21 @@
           <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
           <div class="manga-bubble-body">
             <span class="bubble-speaker">МАСТЕР БОКСА</span>
-            <p id="diagMasterQuote">Белые Shogun без тормозной пыли — это святое. Вымоем каждую спицу и снимем битум с порогов!</p>
+            <p id="diagMasterQuote">Белые спицы и арки собирают тормозную пыль быстрее всего. Проходим составом для дисков и кистью.</p>
           </div>
         </div>
         <div class="diag-blueprint" id="diagBlueprint">
           <img id="diagImgExterior" class="diag-manga-img" src="static/img/manga/manga-side-profile.jpg" alt="Toyota Mark II JZX90 на белых 6-спицевых дисках Shogun в стиле японской манги">
           <img id="diagImgInterior" class="diag-manga-img" src="static/img/manga/manga-interior-cockpit.jpg" alt="Схема салона Toyota Mark II JZX90 в стиле японской манги" style="display:none;">
+          <div class="diag-zone-focus" id="diagZoneFocus" aria-hidden="true"></div>
+          <div class="diag-scan-bar" id="diagScanBar" aria-hidden="true"></div>
         </div>
         <div class="diag-pin-list-mobile" id="diagMobilePins"></div>
       </div>
 
       <div class="diag-recipe">
-        <small>ЛИЧНЫЙ РЕЦЕПТ УХОДА</small>
-        <h3 id="diagSummaryTitle">Подобранный комплекс</h3>
+        <small>ПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ</small>
+        <h3 id="diagSummaryTitle">Выбранные работы</h3>
         <div class="diag-vehicle-row" id="diagVehicleButtons">
           <button type="button" class="active" data-diag-vehicle="sedan">Седан</button>
           <button type="button" data-diag-vehicle="suv">Кроссовер</button>
@@ -456,7 +502,7 @@
         <ul class="diag-matched-list" id="diagMatchedList"></ul>
         <div class="diag-price-row">
           <b id="diagTotalPrice">—</b>
-          <span class="diag-loyalty-pill" id="diagLoyaltyBadge" style="display:none;">+1 🍍 ананас</span>
+          <span class="diag-loyalty-pill" id="diagLoyaltyBadge" style="display:none;"><svg class="pineapple-svg-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg>+1 ананас</span>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;" id="diagBookBtn">Записаться на этот набор →</button>
       </div>
@@ -464,7 +510,7 @@
 
     <div class="care-picker-inner" id="quizPanel" style="display:none;">
     <div class="care-picker-copy">
-      <div class="kicker">01 / Подбор ухода</div>
+      <div class="kicker">Подбор услуг</div>
       <h2>Что нужно машине?</h2>
       <div class="mobile-picker-progress" aria-live="polite">
         <span id="mobilePickerStep">1 из 3</span><i><b id="mobilePickerBar"></b></i>
@@ -501,113 +547,157 @@
       </div>
     </div>
     <div class="care-result">
-      <small>КАЛЬКУЛЯТОР · ОРИЕНТИР ПО ПРАЙСУ</small>
+      <small>РАСЧЁТ ПО ПРАЙСУ</small>
       <span class="goal-category" id="goalCategory">МОЙКА</span>
       <h3 id="goalService">Загружаем…</h3>
       <p id="goalNote">Ответьте на три вопроса — покажем подходящую услугу и цену.</p>
       <ul class="goal-includes" id="goalIncludes"></ul>
       <b id="goalPrice"></b>
       <p id="goalEstimateDetails" class="goal-estimate-details"></p>
-      <button class="btn btn-primary btn-magnetic" id="goalBook">Записаться на эту услугу →</button>
+      <button class="btn btn-primary" id="goalBook">Записаться на эту услугу →</button>
       <button type="button" class="mobile-result-back" id="mobileResultBack">← Изменить ответы</button>
     </div>
     </div>
   </div>
 </section>
-
-<div class="jp-divider on-light" aria-hidden="true">
-  <span class="jp-divider-kanji">第弐話 / ГЛАВА 02 · ДОКАЗАТЕЛЬСТВА</span>
-  <span class="jp-divider-line"></span>
-  <span class="jp-divider-tag">РЕАЛЬНЫЙ БОКС · ПЕРМЬ</span>
 </div>
 
-<section id="gallery">
-  <div class="wrap">
-    <div class="works-head reveal">
-      <div><div class="kicker">Реальные работы</div><h2>Доказательства<br>вместо обещаний.</h2></div>
-      <p>Рабочие фотографии из нашего бокса. Показываем результат таким, какой он есть.</p>
-    </div>
-    <div class="works-group-label reveal"><span>01</span><h3>Мойка</h3><p>Кузов, арки, диски и уборка салона</p></div>
-    <div class="works-grid wash-works reveal">
-      <figure class="gallery-item work-card work-wide"><img src="static/img/works-v22/01-orange-wash.webp" alt="Кузов автомобиля до и после мойки" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/gallery/08-foam-bmw.jpg" alt="Мойка кузова активной пеной" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/gallery/06-wheel-before-after.jpg" alt="Диск и колёсная арка до и после мойки" loading="lazy"></figure>
-      <figure class="gallery-item work-card work-wide"><img src="static/img/works-v22/05-driver-area.webp" alt="Салон автомобиля до и после уборки" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/works-v22/02-peugeot.webp" alt="Эмблема и кузов до и после мойки" loading="lazy"></figure>
-    </div>
-    <div class="works-group-label works-group-label-second reveal"><span>02</span><h3>Полировка и оптика</h3><p>Отдельные работы мастера</p></div>
-    <div class="works-grid detail-works-grid reveal">
-      <figure class="gallery-item work-card work-wide"><img src="static/img/works-v22/06-polish.webp" alt="Полировка лакокрасочного покрытия" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/works-v22/03-headlight.webp" alt="Полировка автомобильной фары до и после" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/works-v22/15-headlight-restoration.webp" alt="Восстановление прозрачности фары" loading="lazy"></figure>
-      <figure class="gallery-item work-card work-wide"><img src="static/img/works-v22/04-trim.webp" alt="Восстановление внешнего пластика автомобиля" loading="lazy"></figure>
-      <figure class="gallery-item work-card"><img src="static/img/works-v22/16-soundproofing.webp" alt="Шумоизоляция двери до и после" loading="lazy"></figure>
-    </div>
-  </div>
-</section>
-
-<section id="ba-compare" style="background:var(--washi-2);">
-  <div class="wrap">
-    <div class="works-head reveal">
-      <div><div class="kicker">Сравните сами</div><h2>Потяните<br>ползунок.</h2></div>
-      <p>Реальные диск и подкапотка — тяните за круг влево-вправо, чтобы увидеть разницу.</p>
-    </div>
-    <div class="ba-grid reveal">
-      <div class="ba-slider" data-ba-slider>
-        <img class="ba-img" src="static/img/compare/wheel-after.jpg" alt="Диск после мойки">
-        <div class="ba-before-wrap" data-ba-before style="clip-path:inset(0 50% 0 0);">
-          <img class="ba-img" src="static/img/compare/wheel-before.jpg" alt="Диск до мойки">
-        </div>
-        <div class="ba-handle" data-ba-handle style="left:50%;"><span>↔</span></div>
-        <span class="ba-tag ba-tag-left">До</span>
-        <span class="ba-tag ba-tag-right">После</span>
-      </div>
-      <div class="ba-slider" data-ba-slider>
-        <img class="ba-img" src="static/img/compare/engine-after.jpg" alt="Подкапотное пространство после мойки">
-        <div class="ba-before-wrap" data-ba-before style="clip-path:inset(0 50% 0 0);">
-          <img class="ba-img" src="static/img/compare/engine-before.jpg" alt="Подкапотное пространство до мойки">
-        </div>
-        <div class="ba-handle" data-ba-handle style="left:50%;"><span>↔</span></div>
-        <span class="ba-tag ba-tag-left">До</span>
-        <span class="ba-tag ba-tag-right">После</span>
-      </div>
-    </div>
-  </div>
-</section>
-
+<div class="comic-spread" data-spread="2" data-spread-title="Один заезд" data-spread-ids="mangaStrip">
 <section class="manga-strip-section" id="mangaStrip" aria-label="Комикс-история одной мойки">
   <div class="wrap">
     <div class="manga-strip-head reveal">
       <div>
-        <div class="kicker">ТОМ 01 · ИСТОРИЯ ОДНОГО ЗАЕЗДА</div>
-        <h2>От грязи Закамска — до зеркального блеска</h2>
+        <div class="kicker">СТР. 03 · КОМИКС</div>
+        <h2>Один заезд на мойку</h2>
       </div>
-      <span class="manga-strip-badge">3 КАДРА · MARK II JZX90</span>
+      <span class="manga-strip-badge">MARK II JZX90</span>
     </div>
     <div class="manga-strip-card reveal">
-      <div class="manga-strip-frame">
-        <img src="static/img/manga/manga-3panel-strip.jpg" alt="Комикс из трёх кадров: грязь после дороги, густая пена и сияющий чистый Mark II на белых Shogun" loading="lazy">
+      <div class="comic-spread-grid">
+        <article class="comic-panel" id="comicPanel1">
+          <div class="comic-panel-art panel-1" role="img" aria-label="Кадр 1: Mark II после дождя на дорогах Закамска">
+            <canvas class="comic-rain-canvas" id="comicRainCanvas" aria-hidden="true"></canvas>
+            <span class="comic-panel-tag">01 · ДОРОГИ ЗАКАМСКА</span>
+          </div>
+          <div class="strip-caption-box">
+            <span>01 · ДО ЗАЕЗДА</span>
+            <b>Дорожный налёт, битум и грязь после дождя</b>
+          </div>
+        </article>
+
+        <article class="comic-panel" id="comicPanel2">
+          <div class="comic-panel-art panel-2" id="comicWashArt" style="--wash:18%;" role="img" aria-label="Кадр 2: интерактивный смыв пены в боксе">
+            <div class="comic-foam-layer" aria-hidden="true"></div>
+            <div class="comic-wash-divider" aria-hidden="true"></div>
+            <canvas class="comic-spray-canvas" id="comicSprayCanvas" aria-hidden="true"></canvas>
+            <span class="comic-panel-tag">02 · В БОКСЕ</span>
+          </div>
+          <div class="comic-wash-controls">
+            <input type="range" id="comicWashRange" min="0" max="100" value="18" aria-label="Смыть пену с кадра">
+            <button type="button" id="comicWashAutoBtn">Смыть</button>
+          </div>
+          <div class="strip-caption-box">
+            <span>02 · ПЕНА И СМЫВ</span>
+            <b>Потяните по кадру или ползунок — смойте пену</b>
+          </div>
+        </article>
+
+        <article class="comic-panel" id="comicPanel3">
+          <div class="comic-panel-art panel-3" role="img" aria-label="Кадр 3: чистый Mark II на белых 6-спицевых Shogun">
+            <div class="comic-shine-sweep" aria-hidden="true"></div>
+            <svg class="comic-sparkle s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4Z" fill="currentColor"/></svg>
+            <svg class="comic-sparkle s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4Z" fill="currentColor"/></svg>
+            <svg class="comic-sparkle s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4Z" fill="currentColor"/></svg>
+            <span class="comic-panel-tag">03 · ВЫЕЗД</span>
+          </div>
+          <div class="strip-caption-box">
+            <span>03 · ВЫЕЗД</span>
+            <b>Чистый кузов и белые 6-спицевые диски Shogun</b>
+          </div>
+        </article>
       </div>
-      <div class="manga-strip-captions">
-        <div class="strip-caption-box">
-          <span>КАДР 01 · ПОСЛЕ ДОРОГ ЗАКАМСКА</span>
-          <b>Реагенты, битум и дорожный налёт на порогах</b>
-        </div>
-        <div class="strip-caption-box">
-          <span>КАДР 02 · ПЕННЫЙ УДАР БОКСА №1</span>
-          <b>Густая бесконтактная пена и ручная кисточка</b>
-        </div>
-        <div class="strip-caption-box">
-          <span>КАДР 03 · ВЫЕЗД КАК С ОБЛОЖКИ</span>
-          <b>Глубокий мокрый блеск и белые 6-спицевые Shogun</b>
-        </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="comic-spread" data-spread="3" data-spread-title="Работы" data-spread-ids="ba-compare,gallery">
+<div class="jp-divider on-light" aria-hidden="true">
+  <span class="jp-divider-kanji">СТР. 04 · РАБОТЫ</span>
+  <span class="jp-divider-line"></span>
+  <span class="jp-divider-tag">ФОТО ИЗ БОКСА · БЕЗ РЕТУШИ</span>
+</div>
+
+<section id="ba-compare" style="background:var(--washi-2);">
+  <div class="wrap">
+    <div class="works-head reveal">
+      <div><div class="kicker">До и после</div><h2>Сравнение до и после</h2></div>
+      <p>Убрали старые фото — снимаем свежие кадры до и после прямо в боксе.</p>
+    </div>
+    <div class="photo-placeholder-grid reveal">
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>01 · Колёсный диск и арка</b>
+        <span>Готовим свежие кадры до/после в одном свете — скоро обновим.</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>02 · Подкапотное пространство</b>
+        <span>Готовим свежие кадры до/после в одном свете — скоро обновим.</span>
       </div>
     </div>
   </div>
 </section>
 
+<section id="gallery">
+  <div class="wrap">
+    <div class="works-head reveal">
+      <div><div class="kicker">Фото из бокса</div><h2>Примеры работ</h2></div>
+      <p>Заменяем архивные фото на свежую съёмку реальных машин из нашего бокса.</p>
+    </div>
+    <div class="photo-placeholder-grid reveal">
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Мойка кузова и дисков</b>
+        <span>Кузов, арки, белые диски и пороги — добавим свежую съёмку.</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Уборка салона</b>
+        <span>Сиденья, ковролин, приборная панель и багажник.</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Полировка кузова и оптики</b>
+        <span>Восстановление прозрачности фар и снятие паутинки.</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">СКОРО ФОТО</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Уход за пластиком</b>
+        <span>Матовое восстановление наружного пластика и уплотнителей.</span>
+      </div>
+    </div>
+    <div class="cabinet-teaser reveal" style="margin-top:20px;">
+      <div>
+        <h3>Актуальные фото в группе ВК</h3>
+        <p>Пока обновляем подборку на сайте, свежие машины можно посмотреть в нашей группе ВКонтакте.</p>
+      </div>
+      <a href="https://vk.ru/carwash_one_zkm" target="_blank" rel="noopener" class="btn btn-outline">Открыть ВК →</a>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="comic-spread" data-spread="4" data-spread-title="Прайс-лист" data-spread-ids="services,dry-cleaning,detailing">
+
 <div class="jp-divider on-light" aria-hidden="true">
-  <span class="jp-divider-kanji">第参話 / ГЛАВА 03 · ПРАЙС-ЛИСТ</span>
+  <span class="jp-divider-kanji">СТР. 05 · ПРАЙС-ЛИСТ</span>
   <span class="jp-divider-line"></span>
   <span class="jp-divider-tag">МОЙКА · ХИМЧИСТКА · ДЕТЕЙЛИНГ</span>
 </div>
@@ -615,16 +705,16 @@
 <section id="services" style="background:var(--washi-2);">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">Услуги и тарифы</div>
-      <h2>Что можем сделать</h2>
-      <p>От простого облива водой до полной мойки, полировки и керамики.</p>
+      <div class="kicker">Прайс-лист</div>
+      <h2>Услуги и цены</h2>
+      <p>От облива водой до полной мойки, химчистки и полировки.</p>
     </div>
     <div class="catalog-tools">
       <div class="catalog-tabs" id="catalogTabs">
-        <button class="active" data-filter="all">Все</button>
-        <button data-filter="wash">Мойка</button>
-        <button data-filter="dry_cleaning">Химчистка</button>
-        <button data-filter="detailing">Детейлинг</button>
+        <button type="button" class="active" data-filter="wash">Мойка</button>
+        <button type="button" data-filter="dry_cleaning">Химчистка</button>
+        <button type="button" data-filter="detailing">Детейлинг</button>
+        <button type="button" data-filter="all">Все</button>
       </div>
       <div class="catalog-vehicle-bar" id="catalogVehicleBar" aria-label="Класс автомобиля для расчёта">
         <button type="button" class="active" data-catalog-vehicle="all">Вилка цен</button>
@@ -647,32 +737,52 @@
 <section id="dry-cleaning" class="dry-section">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">Отдельное направление</div>
+      <div class="kicker">Химчистка салона</div>
       <h2>Химчистка</h2>
-      <p>Сидения, ковролин, потолок и трудные зоны салона — отдельный прайс и отдельная запись мастера.</p>
+      <p>Сиденья, ковролин, потолок и пластик — отдельная запись к мастеру и работа без спешки.</p>
     </div>
-    <div class="services-grid" id="dryGrid">
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
+    <div class="dry-feature-layout">
+      <div class="services-grid" id="dryGrid">
+        <div class="skeleton skeleton-card"></div>
+      </div>
+      <div class="dry-scope-card reveal">
+        <div class="dry-scope-head">
+          <span class="dry-scope-tag">ЧТО ВХОДИТ В ПОЛНУЮ ХИМЧИСТКУ</span>
+          <h3>Разбираем загрязнения по зонам</h3>
+        </div>
+        <ul class="dry-scope-list">
+          <li><span>01</span><b>Сиденья</b><small>Ткань, кожа и алькантара с подбором щадящего состава</small></li>
+          <li><span>02</span><b>Пол и ковролин</b><small>Глубокая экстракция песка, влаги и зимних солей</small></li>
+          <li><span>03</span><b>Потолок и стойки</b><small>Деликатная ручная чистка без провисания ткани</small></li>
+          <li><span>04</span><b>Дверные карты и пластик</b><small>Кисти, стыки кнопок и матовый уход без жирного блеска</small></li>
+          <li><span>05</span><b>Просушка</b><small>Выдаём сухой, чистый салон без резких отдушек</small></li>
+        </ul>
+        <p class="dry-scope-note">Нужно почистить только сиденья, потолок или багажник? Напишите в комментарии при записи.</p>
+      </div>
     </div>
-    <div class="section-head" style="margin-top:44px;margin-bottom:26px;">
-      <h3 style="font-size:19px;color:#fff;">До / после</h3>
-      <p style="color:#C9C2AF;font-size:14px;margin-top:6px;">Реальные заказы наших мастеров — без фильтров и постановки.</p>
+    <div class="section-head" style="margin-top:34px;margin-bottom:18px;">
+      <h3 style="font-size:19px;">Фото работ до / после</h3>
+      <p style="font-size:14px;margin-top:6px;">Заменяем старые архивные снимки на свежие кадры салонов из бокса.</p>
     </div>
-    <div class="gallery-grid reveal">
-      <div class="gallery-item span-2"><img src="static/img/drycleaning/03-console.jpg" alt="Центральная консоль до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/drycleaning/01-carpet.jpg" alt="Ковролин до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/drycleaning/02-door-panel.jpg" alt="Обшивка двери до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/drycleaning/04-seatback.jpg" alt="Спинка сиденья до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/drycleaning/05-sill.jpg" alt="Порог и кнопки лючка до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/09-console.webp" alt="Центральный подлокотник до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/10-seat-red.webp" alt="Переднее сиденье до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/11-front-seats.webp" alt="Передние сиденья до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/12-rear-seat.webp" alt="Заднее сиденье до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/13-headliner.webp" alt="Потолок салона до и после химчистки" loading="lazy" class="photo-grade"></div>
-      <div class="gallery-item span-2"><img src="static/img/works-v22/07-seat.webp" alt="Тканевое сиденье до и после химчистки" loading="lazy" class="photo-grade"></div>
+    <div class="photo-placeholder-grid compact reveal">
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">ФОТО ГОТОВЯТСЯ</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Сиденья · До / После</b>
+        <span>Светлая и тёмная ткань, кожа</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">ФОТО ГОТОВЯТСЯ</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Ковролин и пороги · До / После</b>
+        <span>Убираем соль, влагу и следы реагентов</span>
+      </div>
+      <div class="photo-placeholder-card">
+        <span class="photo-placeholder-badge">ФОТО ГОТОВЯТСЯ</span>
+        <svg class="photo-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        <b>Потолок и дверные карты · До / После</b>
+        <span>Пятна, затёртости и стыки пластика</span>
+      </div>
     </div>
   </div>
 </section>
@@ -680,80 +790,92 @@
 <section id="detailing" class="dry-section">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">Отдельное направление</div>
-      <h2>Детейлинг и восстановление</h2>
-      <p>Полировка, керамика и работа с пластиком — отдельный прайс, финальную стоимость мастер подтверждает после осмотра.</p>
+      <div class="kicker">Детейлинг</div>
+      <h2>Полировка и защита</h2>
+      <p>Полировка кузова и фар, керамика, уход за пластиком. Точную цену мастер называет после осмотра.</p>
     </div>
     <div class="services-grid" id="detailingGrid">
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
-      <div class="skeleton skeleton-card" style="background:rgba(255,255,255,0.06);"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
     </div>
   </div>
 </section>
+</div>
 
+<div class="comic-spread" data-spread="5" data-spread-title="Как мы моем" data-spread-ids="ritual">
 <div class="jp-divider" aria-hidden="true">
-  <span class="jp-divider-kanji">第肆話 / ГЛАВА 04 · РИТУАЛ</span>
+  <span class="jp-divider-kanji">СТР. 06 · КАК МЫ МОЕМ</span>
   <span class="jp-divider-line"></span>
-  <span class="jp-divider-tag">4 ЭТАПА УХОДА · SHOGUN &amp; MARK II</span>
+  <span class="jp-divider-tag">4 ЭТАПА В БОКСЕ</span>
 </div>
 
 <section class="ritual-v2" id="ritual">
   <div class="ritual-copy">
-    <b class="number">04</b>
-    <p>КАК МЫ РАБОТАЕМ</p>
+    <b class="number">06</b>
     <h2>КАК МЫ<br><em>МОЕМ МАШИНУ.</em></h2>
-    <p>Четыре понятных этапа. Нажмите на любой и посмотрите, что именно делаем.</p>
+    <p>Четыре шага от заезда до выдачи. Нажмите на этап или запустите показ.</p>
     <div class="ritual-list" id="ritualList">
-      <button class="active" data-stage="0"><span>01</span><b>Диагностика</b><i>↗</i></button>
-      <button data-stage="1"><span>02</span><b>Точный состав</b><i>↗</i></button>
-      <button data-stage="2"><span>03</span><b>Ручная работа</b><i>↗</i></button>
-      <button data-stage="3"><span>04</span><b>Контроль</b><i>↗</i></button>
+      <button class="active" data-stage="0"><span>01</span><b>Осмотр</b><i>↗</i></button>
+      <button data-stage="1"><span>02</span><b>Бесконтактная пена</b><i>↗</i></button>
+      <button data-stage="2"><span>03</span><b>Ручная мойка</b><i>↗</i></button>
+      <button data-stage="3"><span>04</span><b>Сушка и проверка</b><i>↗</i></button>
     </div>
+    <button type="button" class="ritual-tour-btn" id="ritualTourBtn">▶ Показать по шагам</button>
   </div>
   <div class="ritual-visual" id="ritualVisual" data-active-stage="0">
     <img src="static/img/manga/manga-ritual-foam.jpg" alt="Аниме-сцена мойки Toyota Mark II на белых 6-спицевых дисках Shogun" class="ritual-macro-bg" loading="lazy">
+    <div class="ritual-lamp-beam" id="ritualLampBeam" aria-hidden="true"></div>
+    <div class="ritual-foam-layer" aria-hidden="true"></div>
+    <div class="ritual-speedlines" aria-hidden="true"></div>
+    <div class="ritual-shine-sweep" aria-hidden="true"></div>
     <div class="ritual-scan-grid" aria-hidden="true"></div>
-    <div class="wash-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="ritual-sfx-stamp" id="ritualSfxStamp" aria-hidden="true">視認!</div>
-    <div class="ritual-stage-kanji" id="ritualKanji" aria-hidden="true">零壱</div>
+    <div class="ritual-sfx-stamp" id="ritualSfxStamp" aria-hidden="true">01 · ОСМОТР</div>
+    <div class="ritual-stage-index" id="ritualStageIndex" aria-hidden="true">01 / 04</div>
+    <div class="ritual-approved-stamp" id="ritualApprovedStamp" aria-hidden="true">
+      <span>ПРИНЯТО</span>
+      <small>АВТОМОЙКА №1</small>
+    </div>
     <div class="ritual-comic-bubble" id="ritualComicBubble">
       <img class="manga-avatar" src="static/img/manga/manga-master-avatar.jpg" alt="Мастер бокса Автомойки №1" loading="lazy">
       <div class="manga-bubble-body">
         <span class="bubble-tag">МАСТЕР БОКСА</span>
-        <p id="ritualComicText">«Сначала смотрим кузов под светом — лишнего не навяжем!»</p>
+        <p id="ritualComicText">«Сразу покажем, где битум или свежие сколы — без сюрпризов на выдаче.»</p>
       </div>
     </div>
     <div class="ritual-stage">
       <small id="ritualNumber">ЭТАП 01</small>
-      <h3 id="ritualTitle">Диагностика</h3>
-      <p id="ritualText">Смотрим состояние кузова и салона, уточняем задачу и не навязываем лишнее.</p>
+      <h3 id="ritualTitle">Осмотр</h3>
+      <p id="ritualText">Проверяем кузов и салон при свете, сразу согласовываем объём и цену.</p>
     </div>
   </div>
 </section>
+</div>
 
+<div class="comic-spread" data-spread="6" data-spread-title="Бонусная карта" data-spread-ids="loyalty,news">
 <div class="jp-divider on-light" aria-hidden="true">
-  <span class="jp-divider-kanji">第伍話 / ГЛАВА 05 · КЛУБ 159</span>
+  <span class="jp-divider-kanji">СТР. 07 · БОНУСНАЯ КАРТА</span>
   <span class="jp-divider-line"></span>
-  <span class="jp-divider-tag">БОНУСНАЯ КАРТА ХАНЬКО</span>
+  <span class="jp-divider-tag">6-Я −50% · 12-Я БЕСПЛАТНО</span>
 </div>
 
 <section id="loyalty" style="background:var(--washi);">
   <div class="wrap">
     <div class="holo-card-scene reveal">
       <div class="holo-card">
-        <span class="manga-ssr-tag" aria-hidden="true">SSR · КЛУБ 159</span>
+        <span class="manga-club-tag" aria-hidden="true">КАРТА КЛИЕНТА · АВТОМОЙКА №1</span>
         <div class="holo-card-top">
           <div>
-            <div class="holo-brand-chip">会員証 · CARWASH №1 · ZAKAMSK · 159</div>
-            <h2 style="font-family:'Oswald',sans-serif;font-size:clamp(28px,3.6vw,42px);line-height:1.02;color:#fff;margin:0 0 6px;">СТАВИМ АНАНАС ЗА КАЖДУЮ ПОЛНУЮ МОЙКУ</h2>
-            <p style="color:#b7c3cd;font-size:14px;margin:0;">6-й ананас на карте — скидка 50% на эту мойку. 12-й — мойка бесплатно, и карта начинается заново.</p>
+            <div class="holo-brand-chip">АВТОМОЙКА №1 · ЗАКАМСК · ПЕРМЬ</div>
+            <h2 style="font-family:'Oswald',sans-serif;font-size:clamp(28px,3.6vw,42px);line-height:1.02;color:#fff;margin:0 0 6px;">АНАНАС ЗА КАЖДУЮ ПОЛНУЮ МОЙКУ</h2>
+            <p style="color:#b7c3cd;font-size:14px;margin:0;">На 6-й мойке — скидка 50%. На 12-й — мойка бесплатно, после чего карта начинается заново.</p>
           </div>
           <div class="holo-hanko">
             <div class="holo-hanko-stamp" aria-hidden="true">№1</div>
-            <div class="holo-emblem" aria-hidden="true">🍍</div>
+            <div class="holo-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg></div>
           </div>
         </div>
+        <p class="loyalty-demo-hint" id="loyaltyDemoHint">Нажмите на ячейки — проверьте, как копятся отметки.</p>
         <div class="xp-bar-track" id="publicXpTrack" style="display:none;">
           <div class="xp-bar-fill" id="publicXpFill" style="width:0%;"></div>
           <div class="xp-bar-label" id="publicXpLabel"></div>
@@ -790,9 +912,9 @@
 <section id="news" style="background:var(--washi-2);">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="kicker">Новости</div>
-      <h2>Что у нас происходит</h2>
-      <p>Последние посты из нашей группы ВКонтакте — акции, новые услуги, фото готовых машин.</p>
+      <div class="kicker">ВКонтакте</div>
+      <h2>Новости из группы</h2>
+      <p>Акции, изменения графика и фото готовых машин.</p>
     </div>
     <div class="reveal" id="newsGrid">
       <a href="https://vk.ru/carwash_one_zkm" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--washi-card);border:1px solid var(--line);border-radius:14px;text-decoration:none;">
@@ -807,24 +929,29 @@
     </div>
   </div>
 </section>
+</div>
 
+<div class="comic-spread" data-spread="7" data-spread-title="Контакты" data-spread-ids="contacts">
 <div class="jp-divider" aria-hidden="true">
-  <span class="jp-divider-kanji">終話 / ФИНАЛ · ЗАКАМСК</span>
+  <span class="jp-divider-kanji">СТР. 08 · КОНТАКТЫ</span>
   <span class="jp-divider-line"></span>
-  <span class="jp-divider-tag">МАГИСТРАЛЬНАЯ 90/1 · ЖДЁМ В БОКСЕ</span>
+  <span class="jp-divider-tag">МАГИСТРАЛЬНАЯ 90/1 · ЗАКАМСК</span>
 </div>
 
 <section id="contacts" class="finale">
   <div class="finale-grid">
     <div class="finale-mark reveal" role="img" aria-label="Toyota Mark II М453ЕС 159 у Автомойки №1 ночью">
+      <canvas class="finale-rain-canvas" id="finaleRainCanvas" aria-hidden="true"></canvas>
+      <div class="finale-tail-glow" aria-hidden="true"></div>
+      <div class="finale-tailbar-glow" aria-hidden="true"></div>
+      <div class="finale-exhaust-mist" aria-hidden="true"></div>
       <span>MARK II JZX90 · М453ЕС 159 · ЗАКАМСК</span>
-      <div class="manga-tbc-stamp" aria-hidden="true">つづく · TO BE CONTINUED</div>
+      <div class="manga-tbc-stamp" aria-hidden="true">АВТОМОЙКА №1 · ЗАКАМСК</div>
     </div>
     <div class="finale-copy reveal">
-      <div class="finale-jp-stamp" aria-hidden="true">終章・洗車壱番</div>
       <div class="finale-brand"><span class="jp-hanko-seal" aria-hidden="true">№1</span><img src="static/img/logo.png" alt="Ананас — логотип Автомойки №1"><span>АВТОМОЙКА №1 · ЗАКАМСК</span></div>
-      <p class="finale-index">06 · ФИНАЛ</p>
-      <h2>ЗАЕЗЖАЙТЕ.<br>ОСТАЛЬНОЕ —<br><em>НА НАС.</em></h2>
+      <p class="finale-index">08 · ЗАКАМСК</p>
+      <h2>ЖДЁМ В БОКСЕ<br><em>КАЖДЫЙ ДЕНЬ.</em></h2>
       <div class="finale-contacts">
         <a href="https://go.2gis.com/Q4DrY" target="_blank" rel="noopener"><span>Адрес</span><b>Магистральная, 90/1 ↗</b></a>
         <a href="tel:+79963237784"><span>Телефон</span><b>+7 996 323-77-84</b></a>
@@ -833,15 +960,39 @@
       <div class="finale-actions"><a href="#booking" class="btn btn-primary">Выбрать время</a><a href="https://vk.ru/carwash_one_zkm" target="_blank" rel="noopener" class="btn finale-vk">ВКонтакте ↗</a></div>
     </div>
   </div>
-  <footer class="finale-bottom"><div class="finale-foot-brand"><img src="static/img/logo.png" alt=""><b>АВТОМОЙКА №1<small>ПЕРМЬ · ЗАКАМСК</small></b></div><span class="legal-links"><a href="privacy.html">Политика конфиденциальности</a><a href="consent.html">Согласие на обработку данных</a></span><a href="#">Наверх ↑</a></footer>
+  <footer class="finale-bottom"><div class="finale-foot-brand"><img src="static/img/logo.png" alt=""><b>АВТОМОЙКА №1<small>ПЕРМЬ · ЗАКАМСК</small></b></div><span class="legal-links"><a href="privacy.html">Политика конфиденциальности</a><a href="consent.html">Согласие на обработку данных</a></span><a href="#top">На обложку ↑</a></footer>
 </section>
+</div>
+</main>
 
-<script src="static/js/api.js"></script>
-<script src="static/js/interactions-v9.js" defer></script>
-<script src="static/js/hero-inspection-v15.js" defer></script>
-<script src="static/js/experience-v31.js" defer></script>
-<script src="static/js/jdm-atelier-v32.js" defer></script>
-<script src="static/js/manga-comic-v33.js" defer></script>
+<nav class="comic-pager" id="comicPager" aria-label="Перелистывание страниц комикса">
+  <button type="button" class="comic-pager-btn" id="comicPrevBtn" aria-label="Предыдущая страница">← Назад</button>
+  <div class="comic-pager-center">
+    <span class="comic-page-counter" id="comicPageCounter">01 / 08</span>
+    <b class="comic-page-title" id="comicPageTitle">Обложка</b>
+    <div class="comic-pager-dots" id="comicPagerDots" role="tablist" aria-label="Страницы комикса">
+      <button type="button" class="active" data-spread-dot="0" title="01 · Обложка" aria-label="Страница 1: Обложка"></button>
+      <button type="button" data-spread-dot="1" title="02 · Осмотр кузова" aria-label="Страница 2: Осмотр кузова"></button>
+      <button type="button" data-spread-dot="2" title="03 · Один заезд" aria-label="Страница 3: Один заезд"></button>
+      <button type="button" data-spread-dot="3" title="04 · Работы" aria-label="Страница 4: Работы"></button>
+      <button type="button" data-spread-dot="4" title="05 · Прайс-лист" aria-label="Страница 5: Прайс-лист"></button>
+      <button type="button" data-spread-dot="5" title="06 · Как мы моем" aria-label="Страница 6: Как мы моем"></button>
+      <button type="button" data-spread-dot="6" title="07 · Бонусная карта" aria-label="Страница 7: Бонусная карта"></button>
+      <button type="button" data-spread-dot="7" title="08 · Контакты" aria-label="Страница 8: Контакты"></button>
+    </div>
+    <span class="comic-kbd-hint" aria-hidden="true">← →</span>
+  </div>
+  <button type="button" class="comic-pager-btn primary" id="comicNextBtn" aria-label="Следующая страница">Дальше →</button>
+</nav>
+<button type="button" class="comic-corner-next" id="comicCornerNext" aria-label="Перевернуть страницу">
+  <span>Лист →</span>
+</button>
+
+<script src="static/js/api.js?v=44"></script>
+<script src="static/js/interactions-v9.js?v=44" defer></script>
+<script src="static/js/experience-v31.js?v=44" defer></script>
+<script src="static/js/manga-comic-v33.js?v=44" defer></script>
+<script src="static/js/manga-prologue-v43.js?v=44" defer></script>
 <script>
   let authToken = null;
   let pendingPhone = null;
@@ -858,7 +1009,7 @@
     } catch (_) { return ''; }
   }
 
-  const pineappleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c1 1.5 1 3 .5 4.5M9 4c.5 1.5 1 2.5 2 3.5M15 4c-.5 1.5-1 2.5-2 3.5"/><path d="M7 10c0-1.8 2.2-3.2 5-3.2s5 1.4 5 3.2c0 5-2.2 9-5 9s-5-4-5-9Z"/><path d="M8.5 12.5c1-.6 2-.9 3.5-.9s2.5.3 3.5.9M8 15.3c1.1-.5 2.4-.8 4-.8s2.9.3 4 .8"/></svg>';
+  const pineappleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg>';
 
   function renderPunchCard(containerId, punchCount) {
     const el = document.getElementById(containerId);
@@ -876,6 +1027,8 @@
     el.innerHTML = html;
   }
   renderPunchCard('punchCard', 0);
+  window.renderPunchCard = renderPunchCard;
+  window.__pineappleSvg = pineappleIcon;
 
   let priceCounter = 0;
   let allPublicServices = [];
@@ -889,8 +1042,10 @@
         ? `${Math.round(s.price_from).toLocaleString('ru-RU')}–${Math.round(s.price_to).toLocaleString('ru-RU')} ₽`
         : `от ${Math.round(s.price_from).toLocaleString('ru-RU')} ₽`);
     return `<div class="service-card ${s.counts_towards_loyalty ? 'featured' : ''}" data-service-id="${s.id}" data-group="${s._group}" data-search="${escapeHtml((s.name + ' ' + (s.description || '')).toLowerCase())}">
-      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${iconPath}</svg></div>
-      ${s.counts_towards_loyalty ? '<span class="loyalty-mark">+ АНАНАС</span>' : ''}
+      <div class="service-card-head">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${iconPath}</svg></div>
+        ${s.counts_towards_loyalty ? '<span class="loyalty-mark">+ АНАНАС</span>' : ''}
+      </div>
       <h3>${escapeHtml(s.name)}</h3>
       <p class="desc">${escapeHtml(s.description || '')}</p>
       <div class="service-meta"><span class="price" id="${priceId}">${price}</span><button class="service-book-btn" data-service-id="${s.id}">выбрать →</button></div>
@@ -931,6 +1086,7 @@
       dryGrid.innerHTML = dry.map((s,i)=>serviceCard(s, icons[i % icons.length])).join('');
       detailingGrid.innerHTML = detailing.map((s,i)=>serviceCard(s, icons[i % icons.length])).join('');
       document.getElementById('serviceSelect').innerHTML = allPublicServices.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${s.price_negotiable ? 'цена договорная' : (s.price_to ? Math.round(s.price_from) + '–' + Math.round(s.price_to) + ' ₽' : 'от ' + Math.round(s.price_from) + ' ₽')}</option>`).join('');
+      applyCatalogFilter();
       renderGoalRecommendation('quick');
       window.dispatchEvent(new CustomEvent('carwash:servicesLoaded'));
     } catch (e) {
@@ -1090,35 +1246,56 @@
     if (button) openBooking(button.dataset.serviceId);
   });
 
-  let catalogFilter = 'all';
+  let catalogFilter = 'wash';
   function applyCatalogFilter() {
     const query = document.getElementById('serviceSearch').value.trim().toLowerCase();
+    const matchCounts = { wash: 0, dry_cleaning: 0, detailing: 0 };
     document.querySelectorAll('.service-card[data-group]').forEach(card => {
-      const groupMatch = catalogFilter === 'all' || card.dataset.group === catalogFilter;
+      const grp = card.dataset.group;
+      const groupMatch = query ? true : (catalogFilter === 'all' || grp === catalogFilter);
       const searchMatch = !query || card.dataset.search.includes(query);
-      card.style.display = groupMatch && searchMatch ? '' : 'none';
+      const visible = groupMatch && searchMatch;
+      card.style.display = visible ? '' : 'none';
+      if (visible && grp in matchCounts) matchCounts[grp] += 1;
     });
+
+    const showWash = query ? matchCounts.wash > 0 : (catalogFilter === 'wash' || catalogFilter === 'all');
+    const showDry = query ? matchCounts.dry_cleaning > 0 : (catalogFilter === 'dry_cleaning' || catalogFilter === 'all');
+    const showDet = query ? matchCounts.detailing > 0 : (catalogFilter === 'detailing' || catalogFilter === 'all');
+
+    const washGridEl = document.getElementById('washGrid');
+    const tipEl = document.getElementById('seasonalTip');
+    const dryEl = document.getElementById('dry-cleaning');
+    const detEl = document.getElementById('detailing');
+    const servicesEl = document.getElementById('services');
+
+    if (washGridEl) washGridEl.style.display = showWash ? '' : 'none';
+    if (tipEl) tipEl.style.display = showWash && !query ? '' : 'none';
+    if (dryEl) dryEl.style.display = showDry ? '' : 'none';
+    if (detEl) detEl.style.display = showDet ? '' : 'none';
+    if (showDry && dryEl) dryEl.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    if (showDet && detEl) detEl.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    if (showWash && servicesEl) servicesEl.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    if (servicesEl) servicesEl.classList.toggle('catalog-subview', !showWash && (showDry || showDet));
   }
+  function setCatalogFilter(filter) {
+    catalogFilter = filter || 'wash';
+    document.querySelectorAll('#catalogTabs button').forEach(item => item.classList.toggle('active', item.dataset.filter === catalogFilter));
+    applyCatalogFilter();
+  }
+  window.setCatalogFilter = setCatalogFilter;
   document.getElementById('catalogTabs').addEventListener('click', event => {
     const button = event.target.closest('button[data-filter]');
     if (!button) return;
-    const filter = button.dataset.filter;
-    if (filter === 'dry_cleaning' || filter === 'detailing') {
-      const targetId = filter === 'dry_cleaning' ? 'dry-cleaning' : 'detailing';
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    catalogFilter = filter;
-    document.querySelectorAll('#catalogTabs button').forEach(item => item.classList.toggle('active', item === button));
-    applyCatalogFilter();
+    setCatalogFilter(button.dataset.filter);
   });
   document.getElementById('serviceSearch').addEventListener('input', applyCatalogFilter);
 
   const ritualStages = [
-    ['01', 'Диагностика', 'Смотрим состояние кузова и салона, уточняем задачу и не навязываем лишнее.'],
-    ['02', 'Точный состав', 'Подбираем химию и способ ухода под загрязнение и материал поверхности.'],
-    ['03', 'Ручная работа', 'Проходим диски, арки, проёмы и другие сложные зоны вручную.'],
-    ['04', 'Контроль', 'Проверяем результат при рабочем свете и только потом отдаём автомобиль.']
+    ['01', 'Осмотр', 'Проверяем кузов и салон при свете, сразу согласовываем объём и цену.'],
+    ['02', 'Бесконтактная пена', 'Наносим активную пену, чтобы размягчить и смыть основную грязь без контакта с лаком.'],
+    ['03', 'Ручная мойка', 'Проходим кузов мягкой губкой, а диски, арки, решётки и проёмы — отдельными кистями.'],
+    ['04', 'Сушка и проверка', 'Продуваем зеркала, ручки и замки воздухом, протираем микрофиброй и проверяем под лампой.']
   ];
   document.getElementById('ritualList').addEventListener('click', event => {
     const button = event.target.closest('button[data-stage]');
@@ -1336,8 +1513,13 @@
     const sendInitialText = sendCodeBtn.textContent;
     sendCodeBtn.textContent = 'Отправляем…';
     try {
-      await api('/auth/otp/request', { method: 'POST', body: JSON.stringify({ phone, consent: true, policy_version: '2026-07-31' }) });
-      setStatus('Код отправлен по смс', 'ok');
+      const resp = await api('/auth/otp/request', { method: 'POST', body: JSON.stringify({ phone, consent: true, policy_version: '2026-07-31' }) });
+      if (resp && resp.dev_code) {
+        document.getElementById('codeInput').value = resp.dev_code;
+        setStatus('Тестовый режим — код: ' + resp.dev_code, 'ok');
+      } else {
+        setStatus('Код отправлен по смс', 'ok');
+      }
       stepPhone.style.display = 'none';
       stepCode.style.display = 'block';
       setStep(3);
@@ -1372,6 +1554,10 @@
   async function updatePublicLoyaltyDisplay() {
     try {
       const me = await api('/auth/me');
+      const cardEl = document.getElementById('punchCard');
+      if (cardEl) cardEl.dataset.realAuth = '1';
+      const hintEl = document.getElementById('loyaltyDemoHint');
+      if (hintEl) hintEl.style.display = 'none';
       renderPunchCard('punchCard', me.punch_count);
       const track = document.getElementById('publicXpTrack');
       const target = me.punch_count < 6 ? 6 : 12;
@@ -1422,9 +1608,6 @@
   initLightbox();
   initBeforeAfterSliders();
   initScrollSpy();
-  initCustomCursor();
-  initSoapTrail();
-  initMagneticButtons();
   initPrefetchOnHover('a[href="cabinet.html"]');
   initMobileCareWizard();
 
@@ -1513,16 +1696,16 @@
   // ---- Сезонный совет (без скидок — просто полезная информация по сезону) ----
   function renderSeasonalTip() {
     const month = new Date().getMonth(); // 0=янв
-    let icon = '<path d="M12 2v20M2 12h20"/>';
+    const icon = '<path d="M12 2v20M2 12h20"/>';
     let text = '';
     if ([11, 0, 1].includes(month)) {
-      text = 'Зимой реагенты и соль разъедают ЛКП и разъемы — рекомендуем «Защиту» или керамику раз в сезон, чтобы кузов не страдал.';
+      text = 'Зимой реагенты и соль быстрее портят лак и пороги — раз в сезон стоит нанести защитное покрытие и хорошо промывать арки.';
     } else if ([2, 3, 4].includes(month)) {
-      text = 'После зимы кузов особенно грязный — самое время для «Полировки кузова», убрать мелкие царапины и разводы за сезон.';
+      text = 'После зимы на лаке остаётся битум и реагенты — весной лучше убрать налёт с кузова и обновить глянец полировкой.';
     } else if ([5, 6, 7].includes(month)) {
-      text = 'Летом солнце выжигает лак — керамическое покрытие защищает и держит блеск всё лето.';
+      text = 'Летом следы от мошек и почек быстрее въедаются в лак на солнце — смывайте их сразу или закройте кузов керамикой.';
     } else {
-      text = 'Осенью больше грязи и луж — «Химчистка ковролина/салона» самое то перед зимой.';
+      text = 'Осенью в бокс чаще заезжают на чистку ковролина и обработку стёкол антидождём перед заморозками.';
     }
     document.getElementById('seasonalTip').innerHTML = `
       <div class="seasonal-tip reveal">
@@ -1562,6 +1745,9 @@
 
   loadServices();
   loadGis();
+  if (window.location.hash === '#booking') {
+    setTimeout(() => openBooking(), 220);
+  }
 </script>
 </body>
 </html>

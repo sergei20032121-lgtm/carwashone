@@ -1,0 +1,382 @@
+/* ==========================================================================
+   CarWashOne — Пролог обложки: плавная 60 FPS комикс-анимация от скролла (v44)
+   Набросок карандашом → тушь → цвет (грязь) → пена «ПШШШ!» → смыв → «ВЖУХ!»
+   ========================================================================== */
+
+.prologue-stage,
+.prologue-fx,
+.prologue-ui {
+  display: none;
+}
+
+body.has-prologue .prologue-stage {
+  --s1: 0;
+  --ink: 0;
+  --lines-o: 1;
+  --rain-o: 0;
+  --foam-in: 0;
+  --foam-o: 0;
+  --rinse: 0;
+  --edge-o: 0;
+  --shine: 0;
+  --shine-o: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--mg-paper);
+  transform: translate3d(var(--hx, 0px), calc(var(--hy, 0px) + var(--hero-y, 0px)), 0) scale(1.04);
+  transition: transform 0.14s ease-out;
+}
+
+/* Во время пролога показываем чистую сцену, затем мягко проявляем обложку Hero */
+body.manga-mode.has-prologue .hero::before {
+  z-index: 1;
+  background-color: transparent !important;
+  background-image:
+    linear-gradient(90deg, rgba(11, 14, 19, 0.94) 0%, rgba(11, 14, 19, 0.8) 34%, rgba(11, 14, 19, 0.2) 66%, rgba(11, 14, 19, 0.04) 100%),
+    linear-gradient(0deg, rgba(11, 14, 19, 0.9) 0%, transparent 42%) !important;
+  transition: opacity 0.55s ease;
+}
+body.manga-mode.has-prologue:not(.prologue-done) .hero::before {
+  opacity: 0;
+}
+body.manga-mode.has-prologue .hero-grid {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.manga-mode.has-prologue:not(.prologue-done) .hero-grid {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+body.has-prologue .hero-garage-shutter {
+  display: none !important;
+}
+body.has-prologue:not(.prologue-done) .hero-headlight-trigger {
+  visibility: hidden;
+}
+
+/* Слои сцены (снизу вверх: clean → wash-wrap(dirty + rain + foam) → lines-wrap(paper + sketch + ink)) */
+.pl-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 62% center;
+}
+.pl-clean {
+  background-image: url("../img/manga/manga-hero-splash.jpg");
+}
+.pl-wash-wrap {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 calc(var(--rinse) * 100%));
+  will-change: clip-path;
+}
+.pl-dirty {
+  background-image: url("../img/manga/prologue-03-dirty.jpg");
+}
+.pl-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--rain-o);
+  will-change: opacity;
+}
+.pl-foam {
+  background-image: url("../img/manga/prologue-04-foam.jpg");
+  clip-path: inset(0 0 calc((1 - var(--foam-in)) * 100%) 0);
+  opacity: var(--foam-o);
+  will-change: clip-path, opacity;
+}
+.pl-lines-wrap {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lines-o);
+  will-change: opacity;
+}
+.pl-paper {
+  background-color: var(--mg-paper);
+}
+.pl-sketch {
+  background-image: url("../img/manga/prologue-01-sketch.jpg");
+  clip-path: inset(0 calc((1 - var(--s1)) * 100%) 0 0);
+  will-change: clip-path;
+}
+.pl-ink {
+  background-image: url("../img/manga/prologue-02-ink.jpg");
+  opacity: var(--ink);
+  will-change: opacity;
+}
+.pl-rinse-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  transform: translate3d(calc(var(--rinse) * 100vw), 0, 0) translateX(-50%);
+  opacity: var(--edge-o);
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(17, 19, 23, 0.85), 0 0 18px 4px rgba(59, 232, 223, 0.75);
+  will-change: transform, opacity;
+}
+.pl-shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -40%;
+  width: 30%;
+  opacity: var(--shine-o);
+  transform: translate3d(calc(var(--shine) * 480%), 0, 0) skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  will-change: transform, opacity;
+}
+
+/* ---------- FX: линии скорости, неон, компактные SFX ---------- */
+body.has-prologue .prologue-fx {
+  --speed: 0;
+  --sfx1: 0;
+  --sfx2: 0;
+  --neon: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pl-speedlines {
+  position: absolute;
+  inset: -16%;
+  opacity: calc(var(--speed) * 0.58);
+  background: repeating-conic-gradient(from 0deg at 62% 54%, rgba(255, 255, 255, 0.24) 0deg 0.8deg, transparent 0.8deg 8deg);
+  -webkit-mask-image: radial-gradient(circle at 62% 54%, transparent 26%, #000 72%);
+  mask-image: radial-gradient(circle at 62% 54%, transparent 26%, #000 72%);
+}
+.pl-sfx {
+  position: absolute;
+  font-family: 'Dela Gothic One', 'Unbounded', sans-serif;
+  font-size: clamp(22px, 2.5vw, 36px);
+  line-height: 1;
+  color: var(--mg-yellow);
+  -webkit-text-stroke: 2px var(--mg-ink);
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--mg-ink);
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.pl-sfx-foam {
+  left: 4%;
+  top: 10%;
+  opacity: var(--sfx1);
+  transform: rotate(-7deg) scale(calc(0.75 + var(--sfx1) * 0.25));
+}
+.pl-sfx-shine {
+  left: 4%;
+  top: 10%;
+  color: #fff;
+  opacity: var(--sfx2);
+  transform: rotate(5deg) scale(calc(0.75 + var(--sfx2) * 0.25));
+}
+.pl-neon {
+  position: absolute;
+  left: 89%;
+  top: 24%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: var(--neon);
+  background: radial-gradient(circle, rgba(59, 232, 223, 0.36) 0%, rgba(59, 232, 223, 0.1) 45%, transparent 72%);
+  mix-blend-mode: screen;
+}
+body.prologue-done .pl-neon {
+  animation: plNeonHum 3.4s ease-in-out infinite;
+}
+@keyframes plNeonHum {
+  0%, 100% { filter: brightness(1); }
+  48% { filter: brightness(1.22); }
+  52% { filter: brightness(0.75); }
+  56% { filter: brightness(1.18); }
+}
+
+/* ---------- UI: компактная 1-строчная панель прогресса + кнопка «↺ Пролог» ---------- */
+body.has-prologue .prologue-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: block;
+  pointer-events: none;
+}
+.pl-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 10px;
+  background: rgba(17, 19, 23, 0.88);
+  color: #fff;
+  border: 2px solid var(--mg-ink);
+  box-shadow: 4px 4px 0 rgba(5, 7, 10, 0.7);
+  pointer-events: auto;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+body.prologue-done .pl-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+}
+.pl-step {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--mg-yellow);
+  color: var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pl-bar {
+  flex: 1 1 auto;
+  min-width: 48px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.pl-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--mg-cyan);
+  transform-origin: left center;
+  transform: scaleX(var(--prog, 0));
+  will-change: transform;
+}
+.pl-cue {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #b8c4ce;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pl-cue-touch {
+  display: none;
+}
+.pl-skip,
+.pl-replay {
+  appearance: none;
+  border-radius: 6px;
+  border: 2px solid var(--mg-ink);
+  background: var(--mg-paper);
+  color: var(--mg-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.14s ease, opacity 0.3s ease;
+}
+.pl-skip {
+  padding: 5px 10px;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+.pl-skip:hover {
+  background: var(--mg-yellow);
+}
+.pl-replay {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  box-shadow: 3px 3px 0 #05070a;
+  opacity: 0;
+  pointer-events: none;
+}
+body.prologue-done .pl-replay {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pl-replay:hover {
+  transform: translate(-1px, -1px);
+  background: var(--mg-yellow);
+}
+
+/* ---------- Мобильная версия и узкие окна ---------- */
+@media (max-width: 980px), (hover: none) {
+  .pl-cue-wheel {
+    display: none;
+  }
+  .pl-cue-touch {
+    display: inline;
+  }
+}
+
+@media (max-width: 980px) {
+  body.has-prologue .prologue-stage {
+    transform: none !important;
+    background: #0b0e13;
+  }
+  body.has-prologue:not(.prologue-done) .pl-layer {
+    background-position: 56% center !important;
+    background-size: cover !important;
+  }
+  body.has-prologue.prologue-done .pl-layer {
+    background-position: 62% top !important;
+  }
+  body.manga-mode.has-prologue .hero::before {
+    background-image:
+      linear-gradient(180deg, rgba(11, 14, 19, 0.04) 0%, rgba(11, 14, 19, 0.42) 34%, #0b0e13 58%) !important;
+  }
+  .pl-speedlines {
+    background: repeating-conic-gradient(from 0deg at 52% 46%, rgba(255, 255, 255, 0.22) 0deg 0.8deg, transparent 0.8deg 8deg);
+    -webkit-mask-image: radial-gradient(circle at 52% 46%, transparent 22%, #000 68%);
+    mask-image: radial-gradient(circle at 52% 46%, transparent 22%, #000 68%);
+  }
+  .pl-neon {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .pl-dock {
+    bottom: 12px;
+    gap: 7px;
+    padding: 6px 8px;
+  }
+  .pl-sfx {
+    font-size: 22px;
+    left: 14px;
+    top: 14px;
+  }
+  .pl-replay {
+    top: 10px;
+    right: 10px;
+    padding: 5px 9px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pl-cue {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.prologue-done .pl-neon {
+    animation: none !important;
+  }
+}

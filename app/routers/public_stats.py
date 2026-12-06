@@ -209,9 +209,9 @@ def perm_weather_index():
         rem = (22 * 60) - (hour * 60 + now.minute)
         rem_h, rem_m = divmod(max(0, rem), 60)
         span = f"{rem_h} ч {rem_m:02d} мин" if rem_h else f"{rem_m} мин"
-        hours_label = f"Боксы открыты · ещё {span} до 22:00"
+        hours_label = f"Открыты до 22:00 · ещё {span}"
     else:
-        hours_label = "Боксы отдыхают · откроемся в 09:00, можно занять утро"
+        hours_label = "Откроемся в 09:00 · можно занять утро"
 
     snap, source = _get_perm_weather_snapshot(now)
     temp_c = snap.get("temp_c")
@@ -221,26 +221,26 @@ def perm_weather_index():
 
     if icon == "frost" or (temp_c is not None and temp_c <= -12):
         clean_index = 8
-        verdict_title = "Мороз — продуваем замки"
-        advice = "Моем кузов, а после — бесплатно продуем замки и уплотнители, чтобы утром двери открылись легко."
+        verdict_title = "Мороз — продуем замки"
+        advice = "После мойки продуваем замки, резинки и лючок бензобака, чтобы утром всё открылось."
         rec_term = "комплексная"
-        rec_cta = "Комплекс + продувка →"
+        rec_cta = "Комплекс с продувкой →"
     elif icon == "rain" or precip_now > 0.3 or (temp_c is not None and -4 <= temp_c <= 4 and dry_days == 0):
         clean_index = 3 if precip_now > 0.3 else 4
-        verdict_title = "На дорогах соль и слякоть"
-        advice = "Погода сырая — не переплачивай за долгую сушку, лучше сбей реагенты с арок и порогов быстрым обливом или бесконтактом."
+        verdict_title = "На дорогах слякоть и соль"
+        advice = "В сырую погоду не обязательно брать полный комплекс — достаточно сбить реагенты с арок и порогов."
         rec_term = "облив"
-        rec_cta = "Быстрый облив 250 ₽ →"
+        rec_cta = "Облив от 250 ₽ →"
     elif dry_days >= 2 and icon in ("sun", "cloud"):
         clean_index = 9 if dry_days == 3 else 8
-        verdict_title = "Идеальное окно для блеска"
-        advice = f"В Закамске впереди {dry_days} сухих дня — самое время на полный комплекс с жидким воском, машина продержится чистой надолго."
+        verdict_title = f"Впереди {dry_days} сухих дня"
+        advice = "Хорошее окно для полной мойки с воском — машина дольше останется чистой."
         rec_term = "комплексная"
         rec_cta = "Записаться на комплекс →"
     else:
         clean_index = 6
-        verdict_title = "Удачный день освежить кузов"
-        advice = "Спокойная погода без ливней: бесконтактная пена + воск быстро вернут глубину цвета и уберут дорожную пыль."
+        verdict_title = "Спокойная погода"
+        advice = "Без сильных осадков: бесконтактная пена и воск уберут дорожный налёт."
         rec_term = "бесконтактная"
         rec_cta = "Выбрать бесконтактную →"
 

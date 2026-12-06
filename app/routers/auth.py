@@ -14,6 +14,7 @@ from app.schemas import OTPRequest, OTPVerify, StaffLogin, SetPassword, Token, U
 from app.security import generate_otp_code, create_access_token, verify_password, hash_password
 from app.sms import SMSDeliveryError, send_sms
 from app.dependencies import get_current_user
+from app.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Авторизация"])
 
@@ -112,7 +113,13 @@ def request_otp(data: OTPRequest, request: Request, db: Session = Depends(get_db
             status.HTTP_502_BAD_GATEWAY,
             "Не удалось отправить SMS. Попробуйте ещё раз через минуту.",
         ) from exc
-    return {"detail": "Код отправлен", "ttl_minutes": OTP_TTL_MINUTES}
+    response_data = {"detail": "Код отправлен", "ttl_minutes": OTP_TTL_MINUTES}
+    if settings.test_mode and (
+        settings.sms_delivery_mode.strip().lower() == "console"
+        or not settings.sms_provider_api_key
+    ):
+        response_data["dev_code"] = code
+    return response_data
 
 
 @router.post("/otp/verify", response_model=Token, summary="Подтвердить код и войти/зарегистрироваться")

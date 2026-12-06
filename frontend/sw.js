@@ -1,4 +1,4 @@
-const CACHE = 'carwash-one-v34';
+const CACHE = 'carwash-one-v44';
 const STATIC_ASSETS = [
   '/site/',
   '/site/cabinet.html',
@@ -6,7 +6,9 @@ const STATIC_ASSETS = [
   '/site/static/css/bundle-v1.css',
   '/site/static/css/experience-v31.css',
   '/site/static/css/jdm-atelier-v32.css',
+  '/site/static/css/cabinet-manga.css',
   '/site/static/css/manga-comic-v33.css',
+  '/site/static/css/manga-prologue-v43.css',
   '/site/static/css/crm-v18.css',
   '/site/static/css/manager-v18.css',
   '/site/static/css/schedule-v19.css',
@@ -18,11 +20,16 @@ const STATIC_ASSETS = [
   '/site/static/js/experience-v31.js',
   '/site/static/js/jdm-atelier-v32.js',
   '/site/static/js/manga-comic-v33.js',
+  '/site/static/js/manga-prologue-v43.js',
   '/site/static/img/logo.png',
   '/site/static/img/art/hero-markii-bay.jpg',
   '/site/static/img/art/ritual-macro.jpg',
   '/site/static/img/art/finale-rear-159.jpg',
   '/site/static/img/manga/manga-hero-splash.jpg',
+  '/site/static/img/manga/prologue-01-sketch.jpg',
+  '/site/static/img/manga/prologue-02-ink.jpg',
+  '/site/static/img/manga/prologue-03-dirty.jpg',
+  '/site/static/img/manga/prologue-04-foam.jpg',
   '/site/static/img/manga/manga-side-profile.jpg',
   '/site/static/img/manga/manga-interior-cockpit.jpg',
   '/site/static/img/manga/manga-ritual-foam.jpg',

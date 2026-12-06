@@ -25,12 +25,12 @@
     const hud = document.getElementById('weatherHud');
     if (!hud || typeof api !== 'function') return;
 
-    const iconGlyph = {
-      sun: '☀',
-      cloud: '⛅',
-      rain: '🌧',
-      snow: '❄',
-      frost: '🥶',
+    const iconSvg = {
+      sun: '<svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+      cloud: '<svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.4 11a4 4 0 0 1 .1 8Z"/></svg>',
+      rain: '<svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 16H7a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.4 8a4 4 0 0 1 .1 8Z"/><path d="M9 19l-1 3M13 19l-1 3M17 19l-1 3"/></svg>',
+      snow: '<svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.93 6.5l14.14 11M19.07 6.5L4.93 17.5M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>',
+      frost: '<svg class="weather-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>',
     };
 
     let lastWeather = null;
@@ -39,14 +39,17 @@
         lastWeather = data;
         document.body.classList.toggle('perm-night', Boolean(data.is_night));
 
-        const glyph = iconGlyph[data.icon] || '⛅';
+        const svgMarkup = iconSvg[data.icon] || iconSvg.cloud;
         const tempPart = data.temp_c !== null && data.temp_c !== undefined
           ? `${data.temp_c > 0 ? '+' : ''}${data.temp_c}°C · `
           : '';
-        document.getElementById('weatherTemp').textContent = `${glyph} ${tempPart}${data.condition || ''}`;
+        const tempEl = document.getElementById('weatherTemp');
+        if (tempEl) {
+          tempEl.innerHTML = `${svgMarkup}<span>${escapeHtml(tempPart + (data.condition || ''))}</span>`;
+        }
         document.getElementById('weatherIndexNum').textContent = `${data.clean_index || 6}/10`;
         document.getElementById('weatherIndexFill').style.width = `${Math.min(100, Math.max(10, (data.clean_index || 6) * 10))}%`;
-        document.getElementById('weatherVerdict').textContent = data.verdict_title || 'Отличный день заехать';
+        document.getElementById('weatherVerdict').textContent = data.verdict_title || 'Бокс открыт';
         document.getElementById('weatherAdvice').textContent = data.advice || '';
 
         const boxEl = document.getElementById('weatherBoxStatus');
@@ -101,7 +104,7 @@
         px: '24.9%',
         py: '65.6%',
         term: 'комплексная',
-        quote: 'Белые Shogun без тормозной пыли — это святое. Вымоем каждую спицу и арки без жёсткой кислоты!'
+        quote: 'Белые спицы и арки собирают тормозную пыль быстрее всего. Проходим составом для дисков и кистью.'
       },
       bitum: {
         num: '2',
@@ -110,7 +113,7 @@
         px: '50%',
         py: '71%',
         term: 'битум',
-        quote: 'Чёрные точки битума на порогах и обвесе? Снимаем деликатно — лак даже не чихнёт!'
+        quote: 'Липкие точки битума обычная пена не берёт. Снимаем отдельным составом без жёсткого трения.'
       },
       scratches: {
         num: '3',
@@ -119,7 +122,7 @@
         px: '53%',
         py: '47%',
         term: 'полировка',
-        quote: 'Уберём паутинку и вернём глубину цвета — кузов засияет круче, чем с завода!'
+        quote: 'Мелкую паутинку хорошо видно под лампой. После осмотра подберём мягкую или восстановительную полировку.'
       },
       ceramic: {
         num: '4',
@@ -129,7 +132,7 @@
         py: '43%',
         align: 'right',
         term: 'керамическ',
-        quote: 'Закроем кузов и стёкла гидрофобом — пермский дождь будет сам слетать на ходу!'
+        quote: 'Гидрофоб или керамика упрощают следующие мойки — вода и грязь меньше держатся на лаке.'
       },
       stains: {
         num: '1',
@@ -138,7 +141,7 @@
         px: '56%',
         py: '69%',
         term: 'химчистка салона',
-        quote: 'Экстрактор и профильная химия — вытянем пятна из ткани, кожи и ковролина дочиста!'
+        quote: 'Смотрим тип ткани или кожи и подбираем состав. Экстрактором вытягиваем загрязнение из глубины.'
       },
       odor: {
         num: '2',
@@ -148,7 +151,7 @@
         py: '38%',
         align: 'right',
         term: 'сухой туман',
-        quote: 'Запускаем «Сухой туман» — убьём запах на уровне молекул, а не перебьём вонючкой!'
+        quote: 'После чистки салона обрабатываем сухим туманом — убирает сам источник запаха, а не маскирует его.'
       },
       noise: {
         num: '3',
@@ -157,7 +160,7 @@
         px: '41%',
         py: '38%',
         term: 'шумоизоляц',
-        quote: 'Уложим вибро и шумку по-взрослому — в салоне останется музыка, а не гул асфальта!'
+        quote: 'Вибро- и шумоизоляция дверей и арок заметно снижают гул асфальта, а штатный звук становится чище.'
       }
     };
 
@@ -275,6 +278,37 @@
       }));
     }
 
+    let lastDiagTotal = null;
+    let diagPriceAnimId = 0;
+
+    function animateDiagTotal(el, nextTotal, hasNegotiable) {
+      cancelAnimationFrame(diagPriceAnimId);
+      if (hasNegotiable && nextTotal === 0) {
+        el.textContent = 'По осмотру';
+        lastDiagTotal = 0;
+        return;
+      }
+      const suffix = hasNegotiable ? ' +' : '';
+      const fromVal = lastDiagTotal === null ? nextTotal : lastDiagTotal;
+      lastDiagTotal = nextTotal;
+      if (reducedMotion() || fromVal === nextTotal) {
+        el.textContent = `≈ ${Math.round(nextTotal).toLocaleString('ru-RU')} ₽${suffix}`;
+        return;
+      }
+      const startTs = performance.now();
+      const duration = 240;
+      const tick = now => {
+        const t = Math.min(1, (now - startTs) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(fromVal + (nextTotal - fromVal) * eased);
+        el.textContent = `≈ ${val.toLocaleString('ru-RU')} ₽${suffix}`;
+        if (t < 1) {
+          diagPriceAnimId = requestAnimationFrame(tick);
+        }
+      };
+      diagPriceAnimId = requestAnimationFrame(tick);
+    }
+
     function renderRecipe() {
       const chipsEl = document.getElementById('diagSelectedChips');
       const listEl = document.getElementById('diagMatchedList');
@@ -313,9 +347,13 @@
         return `<li><b>${escapeHtml(svc.name)}</b><span>${escapeHtml(est.text)}</span></li>`;
       }).join('');
 
-      totalEl.textContent = hasNegotiable && total === 0
-        ? 'По осмотру'
-        : `≈ ${Math.round(total).toLocaleString('ru-RU')} ₽${hasNegotiable ? ' +' : ''}`;
+      if (!reducedMotion()) {
+        listEl.classList.remove('just-updated');
+        void listEl.offsetWidth;
+        listEl.classList.add('just-updated');
+      }
+
+      animateDiagTotal(totalEl, Math.round(total), hasNegotiable);
       if (loyaltyEl) loyaltyEl.style.display = earnsPineapple ? 'inline-flex' : 'none';
 
       if (bookBtn) {
@@ -403,7 +441,7 @@
 
     btn.addEventListener('click', () => {
       const state = window.__cabCardState || {
-        name: document.getElementById('cabCardHolder')?.textContent || 'Клубный участник',
+        name: document.getElementById('cabCardHolder')?.textContent || 'Клиент',
         car: document.getElementById('cabCardCar')?.textContent || 'Пермь · 159',
         punchCount: parseInt(document.getElementById('statPunch')?.textContent || '0', 10) || 0,
         referralCode: (document.getElementById('referralLink')?.value || '').split('ref=')[1] || '',
@@ -421,7 +459,7 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // Неоновые акценты
+      // Акцент свечения
       const glow = ctx.createRadialGradient(840, 340, 20, 840, 340, 540);
       glow.addColorStop(0, 'rgba(59, 232, 223, 0.28)');
       glow.addColorStop(1, 'rgba(59, 232, 223, 0)');
@@ -434,8 +472,8 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '700 84px sans-serif';
-      ctx.fillText('АНАНАСОВАЯ', 96, 280);
-      ctx.fillText('КЛУБНАЯ КАРТА', 96, 376);
+      ctx.fillText('БОНУСНАЯ', 96, 280);
+      ctx.fillText('КАРТА КЛИЕНТА', 96, 376);
 
       ctx.fillStyle = '#9aa8b4';
       ctx.font = '600 36px sans-serif';
@@ -473,9 +511,30 @@
 
         ctx.textAlign = 'center';
         if (filled) {
-          ctx.fillStyle = '#2bf2a2';
-          ctx.font = '70px sans-serif';
-          ctx.fillText('🍍', cx + cellW / 2, cy + 140);
+          const px = cx + cellW / 2;
+          const py = cy + 128;
+          ctx.save();
+          ctx.strokeStyle = '#3be8df';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px, py - 24); ctx.lineTo(px, py - 46);
+          ctx.moveTo(px, py - 24); ctx.lineTo(px - 14, py - 42);
+          ctx.moveTo(px, py - 24); ctx.lineTo(px + 14, py - 42);
+          ctx.moveTo(px - 6, py - 22); ctx.lineTo(px - 22, py - 32);
+          ctx.moveTo(px + 6, py - 22); ctx.lineTo(px + 22, py - 32);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(px - 21, py - 22, 42, 52, 21);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(px - 14, py - 10); ctx.lineTo(px + 14, py + 18);
+          ctx.moveTo(px - 4, py - 20); ctx.lineTo(px + 18, py + 2);
+          ctx.moveTo(px + 14, py - 10); ctx.lineTo(px - 14, py + 18);
+          ctx.moveTo(px + 4, py - 20); ctx.lineTo(px - 18, py + 2);
+          ctx.stroke();
+          ctx.restore();
         } else if (i === 5 || i === 11) {
           ctx.fillStyle = '#f5b942';
           ctx.font = '700 38px monospace';

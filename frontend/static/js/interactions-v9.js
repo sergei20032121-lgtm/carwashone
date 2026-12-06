@@ -83,7 +83,7 @@
     for (let index = 0; index < 18; index += 1) {
       const piece = document.createElement('span');
       piece.className = 'pineapple-confetti';
-      piece.textContent = index % 3 ? '✦' : '🍍';
+      piece.textContent = index % 3 ? '✦' : '★';
       piece.style.setProperty('--x', `${rect.left + rect.width / 2}px`);
       piece.style.setProperty('--y', `${rect.top + Math.min(rect.height / 2, 160)}px`);
       piece.style.setProperty('--dx', `${(Math.random() - .5) * 300}px`);

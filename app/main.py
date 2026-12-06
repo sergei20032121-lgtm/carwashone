@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, Response, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,6 +30,15 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Phone-Gateway-Token"],
 )
+
+
+@app.middleware("http")
+async def disable_local_site_cache(request: Request, call_next):
+    response = await call_next(request)
+    if settings.test_mode and request.url.path.startswith("/site"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 app.include_router(auth.router)
 app.include_router(services.router)

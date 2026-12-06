@@ -6,101 +6,45 @@
 <title>Личный кабинет — Автомойка №1</title>
 <link rel="icon" href="static/img/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Spectral:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/theme.css">
 <link rel="stylesheet" href="static/css/experience-v31.css">
-<link rel="stylesheet" href="static/css/jdm-atelier-v32.css">
+<link rel="stylesheet" href="static/css/cabinet-manga.css?v=41">
 <style>
-  .topbar{position:sticky;top:0;z-index:50;background:var(--sumi);}
-  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
-  .brand{display:flex;align-items:center;gap:12px;color:#fff;}
-  .brand img{width:32px;height:32px;border-radius:8px;object-fit:cover;}
-  .brand b{font-family:'Spectral',serif;font-size:16.5px;}
-  .topbar a.back{color:#CBC3B2;font-size:13.5px;font-weight:600;}
-  .topbar a.back:hover{color:#fff;}
-
-  .page{max-width:920px;margin:0 auto;padding:56px 28px 90px;}
-
-  /* --- экран входа --- */
-  .auth-wrap{max-width:440px;margin:60px auto;}
-  .auth-card{padding:32px;}
-  .auth-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--washi-2);padding:5px;border-radius:10px;}
-  .auth-tab{flex:1;text-align:center;padding:10px;border-radius:7px;font-weight:700;font-size:13.5px;color:var(--ink-soft);}
-  .auth-tab.active{background:var(--washi-card);color:var(--sumi);box-shadow:var(--shadow-soft);}
   .auth-status{font-size:13px;margin-top:10px;min-height:18px;}
   .auth-status.ok{color:var(--jade-dark);}
   .auth-status.err{color:var(--vermillion);}
-
-  /* --- кабинет --- */
-  .cab-hero{position:relative;overflow:hidden;background:var(--sumi);border-radius:20px;padding:32px 28px 28px;margin-bottom:26px;}
-  .cab-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(480px 260px at 85% -10%,rgba(33,191,196,.22),transparent 70%);pointer-events:none;}
-  .cab-hero::after{content:'';position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(33,191,196,.16),transparent 70%);pointer-events:none;}
-  .profile-head{position:relative;display:flex;align-items:center;gap:16px;margin-bottom:26px;}
-  .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--jade),var(--jade-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-family:'Spectral',serif;font-size:20px;flex-shrink:0;box-shadow:0 8px 22px rgba(33,191,196,.3);}
-  .profile-head .name{font-size:20px;font-family:'Spectral',serif;font-weight:600;color:#fff;}
-  .profile-head .phone{font-size:13px;color:#8D99A6;font-family:'Space Mono';}
-  .logout-link{margin-left:auto;font-size:13px;color:#F19E92;font-weight:700;}
-
-  .stat-row{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .stat-box{padding:18px 14px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;}
-  .stat-box b{display:block;font-family:'Spectral',serif;font-size:28px;color:#fff;}
-  .stat-box span{font-size:11px;color:#8D99A6;text-transform:uppercase;letter-spacing:.5px;}
-
-  .card-section{padding:26px;margin-bottom:22px;box-shadow:var(--shadow-soft);}
-  .card-section h3{display:flex;align-items:center;gap:11px;font-family:'Spectral',serif;font-size:17px;margin-bottom:16px;}
-  .section-icon{width:34px;height:34px;min-width:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--washi-2);}
-  .empty-state{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 4px;}
-  .empty-state .empty-icon{font-size:26px;opacity:.7;}
-  .empty-state p{margin:0;font-size:13.5px;color:var(--ink-soft);}
-  .bonus-guide{margin-top:18px;padding:15px 16px;border-radius:12px;background:var(--washi-2);border:1px solid var(--line-soft);}
-  .bonus-guide b{display:block;font-size:14px;margin-bottom:4px;}
-  .bonus-guide p{font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.5;}
-  #cabPunchCard .punch-slot{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;}
-  #cabPunchCard .punch-slot:hover,#cabPunchCard .punch-slot:focus-visible{transform:translateY(-3px);box-shadow:0 9px 20px rgba(17,26,29,.12);outline:none;}
-  #cabPunchCard .punch-slot.selected{outline:2px solid var(--jade);outline-offset:3px;}
-
-  .history-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 10px;border-bottom:1px solid var(--line-soft);border-radius:8px;transition:background .15s ease;}
-  .history-row:hover{background:var(--washi-2);}
-  .history-row:last-child{border-bottom:none;}
-  .history-main .service-name{font-weight:700;font-size:14px;}
-  .history-main .date{font-size:12px;color:var(--ink-soft-2);}
-  .history-price{font-family:'Space Mono';font-weight:700;font-size:14px;text-align:right;}
-
   .set-pass-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;}
   .cars-add-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;}
   .cert-redeem-grid{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;}
-  @media (max-width:640px){
-    .topbar .wrap{padding:0 16px;}
-    .brand b{font-family:'Manrope',sans-serif;font-size:14px;}
-    .page{padding:32px 16px 88px;}
-    .auth-wrap{margin:32px 16px;}
-    .auth-card,.card-section{padding:20px;}
-    .set-pass-row,.cars-add-grid,.cert-redeem-grid{grid-template-columns:1fr;}
-    .stat-row{grid-template-columns:1fr 1fr;gap:10px;}
-    .stat-box{padding:15px 10px;}
-    .history-row{grid-template-columns:1fr auto;}
-    .history-row .badge{grid-column:1/-1;justify-self:start;}
-  }
 </style>
 </head>
-<body>
+<body class="cabinet-manga">
 
 <div class="topbar">
   <div class="wrap">
-    <div class="brand"><img src="static/img/logo.png" alt=""><b>Автомойка №1</b></div>
-    <a class="back" href="index.html">← на сайт</a>
+    <a class="brand" href="index.html">
+      <img src="static/img/logo.png" alt="Автомойка №1">
+      <span><b>Автомойка №1</b><small>Пермь · Закамск</small></span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn-cab-nav" href="index.html">← На сайт</a>
+      <a class="btn btn-primary btn-cab-book" href="index.html#booking">Записаться</a>
+    </div>
   </div>
 </div>
 
 <!-- ЭКРАН ВХОДА -->
 <div id="authScreen" class="auth-wrap">
   <div class="card auth-card">
-    <h2 style="font-size:22px;margin-bottom:6px;">Личный кабинет</h2>
-    <p class="text-muted" style="font-size:13.5px;margin-bottom:20px;">Войдите по телефону или по логину/паролю — как удобнее.</p>
+    <span class="auth-kicker">ЛИЧНЫЙ КАБИНЕТ · АВТОМОЙКА №1</span>
+    <h1>Вход в кабинет</h1>
+    <p class="auth-sub">Бонусная карта, история записей и ваши автомобили.</p>
 
     <div class="auth-tabs">
-      <div class="auth-tab active" data-tab="phone">По телефону</div>
-      <div class="auth-tab" data-tab="password">Логин и пароль</div>
+      <button type="button" class="auth-tab active" data-tab="phone">По телефону</button>
+      <button type="button" class="auth-tab" data-tab="password">Логин и пароль</button>
     </div>
 
     <div id="tabPhone">
@@ -111,7 +55,7 @@
           <span>Согласен на <a href="consent.html" target="_blank" rel="noopener">обработку персональных данных</a>
           и получение сервисного SMS-кода. Ознакомился с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a>.</span>
         </label>
-        <button class="btn btn-dark" style="width:100%;" id="loginSendCodeBtn">Получить код по смс</button>
+        <button class="btn btn-primary" style="width:100%;" id="loginSendCodeBtn">Получить код по смс</button>
       </div>
       <div id="phoneStep2" style="display:none;">
         <div class="field">
@@ -132,20 +76,33 @@
     </div>
 
     <div class="auth-status" id="authStatus"></div>
+
+    <div class="auth-perks" aria-label="Преимущества кабинета">
+      <span>6-я мойка −50%</span>
+      <span>12-я бесплатно</span>
+      <span>История и авто</span>
+    </div>
   </div>
 </div>
 
 <!-- КАБИНЕТ -->
 <div id="cabinetScreen" class="page" style="display:none;">
   <div class="cab-hero">
+    <div class="cab-hero-top">
+      <span class="cab-hero-tag">ПРОФИЛЬ КЛИЕНТА · ЗАКАМСК</span>
+      <div class="cab-hero-actions">
+        <a href="index.html#booking" class="btn btn-primary cab-hero-book">Записаться →</a>
+        <a href="#" class="cab-logout-btn" id="logoutBtn">Выйти</a>
+      </div>
+    </div>
+
     <div class="profile-head">
       <div class="avatar" id="cabAvatar">?</div>
       <div>
         <div class="name" id="cabName">Клиент</div>
         <div class="phone" id="cabPhone">—</div>
       </div>
-      <span class="badge" id="cabTenureBadge" style="margin-left:8px;"></span>
-      <a href="#" class="logout-link" id="logoutBtn">Выйти</a>
+      <span class="badge" id="cabTenureBadge" style="display:none;"></span>
     </div>
 
     <div class="stat-row">
@@ -156,13 +113,19 @@
   </div>
 
   <div class="card card-section">
-    <h3><span class="section-icon">🍍</span>Клубная ананасовая карта</h3>
+    <h3>
+      <span class="section-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg>
+      </span>
+      Бонусная карта
+    </h3>
     <div class="holo-card-scene" style="margin-bottom:14px;">
       <div class="holo-card">
+        <span class="manga-club-tag" aria-hidden="true">КАРТА КЛИЕНТА · АВТОМОЙКА №1</span>
         <div class="holo-card-top">
           <div>
-            <div class="holo-brand-chip">CARWASH №1 · ZAKAMSK · 159</div>
-            <div class="holo-holder-name" id="cabCardHolder">Клубный участник</div>
+            <div class="holo-brand-chip">АВТОМОЙКА №1 · ЗАКАМСК · ПЕРМЬ</div>
+            <div class="holo-holder-name" id="cabCardHolder">Клиент</div>
             <div class="holo-holder-meta">
               <span class="holo-plate" id="cabCardCar">Пермь · 159</span>
               <span class="holo-fresh-pill" id="cabFreshnessBadge">Ждём на первую мойку</span>
@@ -170,14 +133,19 @@
           </div>
           <div class="holo-hanko">
             <div class="holo-hanko-stamp" aria-hidden="true">№1</div>
-            <div class="holo-emblem" aria-hidden="true">🍍</div>
+            <div class="holo-emblem" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg>
+            </div>
           </div>
         </div>
         <div class="xp-bar-track"><div class="xp-bar-fill" id="cabXpFill" style="width:0%;"></div><div class="xp-bar-label" id="cabXpLabel"></div></div>
         <div class="punch-card on-dark" id="cabPunchCard"></div>
         <div class="holo-card-foot">
-          <span style="color:#9aa8b4;font-size:12px;">6-й ананас — −50% · 12-й — бесплатно</span>
-          <button type="button" class="holo-story-btn" id="shareStoryCardBtn">📸 Карточка для сторис</button>
+          <span style="color:#b7c3cd;font-size:12px;">6-й ананас — −50% · 12-й — бесплатно</span>
+          <button type="button" class="holo-story-btn" id="shareStoryCardBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Карточка для сторис
+          </button>
         </div>
       </div>
     </div>
@@ -188,65 +156,115 @@
   </div>
 
   <div class="card card-section">
-    <h3><span class="section-icon">🏆</span>Достижения</h3>
-    <div class="achievement-grid" id="achievementGrid"></div>
+    <h3>
+      <span class="section-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h5M8 17.5h8"/></svg>
+      </span>
+      История записей
+    </h3>
+    <div id="historyList">
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+        <p>Записей пока нет.</p>
+        <a href="index.html#booking" class="btn btn-primary">Записаться на мойку →</a>
+      </div>
+    </div>
   </div>
 
   <div class="card card-section">
-    <h3><span class="section-icon">📋</span>История записей</h3>
-    <div id="historyList"><div class="empty-state"><span class="empty-icon">🧼</span><p>Пока нет записей — самое время исправить.</p><a href="index.html#booking" class="btn btn-dark">Записаться на мойку →</a></div></div>
-  </div>
-
-  <div class="card card-section">
-    <h3><span class="section-icon">🚗</span>Мои машины</h3>
-    <div id="carsList" style="margin-bottom:16px;"><div class="empty-state" style="padding:12px 4px;"><span class="empty-icon">🚗</span><p>Машины ещё не добавлены — впишите первую ниже.</p></div></div>
+    <h3>
+      <span class="section-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.8-5.2A2 2 0 0 1 8.7 6.5h6.6a2 2 0 0 1 1.9 1.3L19 13M3 13h18v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4Z"/><circle cx="7" cy="13.5" r="1"/><circle cx="17" cy="13.5" r="1"/></svg>
+      </span>
+      Мои машины
+    </h3>
+    <div id="carsList" style="margin-bottom:16px;">
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.8-5.2A2 2 0 0 1 8.7 6.5h6.6a2 2 0 0 1 1.9 1.3L19 13M3 13h18v4H3z"/></svg></span>
+        <p>Машины ещё не добавлены — впишите первую ниже.</p>
+      </div>
+    </div>
     <div class="form-grid cars-add-grid">
       <div class="field" style="margin-bottom:0;"><label for="carBrand">Марка</label><input type="text" id="carBrand" placeholder="Toyota Mark II"></div>
-      <div class="field" style="margin-bottom:0;"><label for="carPlate">Номер</label><input type="text" id="carPlate" placeholder="А123ВС 197"></div>
+      <div class="field" style="margin-bottom:0;"><label for="carPlate">Номер</label><input type="text" id="carPlate" placeholder="М453ЕС 159"></div>
       <div class="field" style="margin-bottom:0;"><label for="carNickname">Метка</label><input type="text" id="carNickname" placeholder="основная"></div>
       <button class="btn btn-dark" id="carAddBtn">Добавить</button>
     </div>
   </div>
 
-  <div class="card card-section">
-    <h3><span class="section-icon">🤝</span>Приведи друга</h3>
-    <p class="text-muted" style="font-size:13px;margin-bottom:14px;">Отправьте другу свою ссылку — после его первой выполненной полной мойки вам обоим капнет ананас на карту.</p>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <input type="text" id="referralLink" readonly style="flex:1;min-width:220px;padding:12px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--washi-2);font-family:'Space Mono';font-size:13px;">
-      <button class="btn btn-outline" id="copyReferralBtn">Скопировать</button>
+  <div class="cab-grid-2">
+    <div class="card card-section">
+      <h3>
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M6 4h12v6a6 6 0 0 1-12 0V4ZM12 16v4M8 20h8"/></svg>
+        </span>
+        Достижения
+      </h3>
+      <div class="achievement-grid" id="achievementGrid"></div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-      <a class="btn btn-outline" id="shareWhatsappBtn" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp</a>
-      <a class="btn btn-outline" id="shareTelegramBtn" target="_blank" rel="noopener" style="text-decoration:none;">Telegram</a>
-      <button class="btn btn-outline" id="shareNativeBtn" type="button" style="display:none;">Поделиться</button>
+
+    <div class="card card-section">
+      <h3>
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+        </span>
+        Приведи друга
+      </h3>
+      <p class="cab-muted-copy">Отправьте другу свою ссылку — после его первой выполненной полной мойки вам обоим начислим по ананасу на карту.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="referralLink" readonly style="flex:1;min-width:200px;padding:11px 13px;">
+        <button class="btn btn-outline" id="copyReferralBtn">Скопировать</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <a class="btn btn-outline" id="shareWhatsappBtn" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp</a>
+        <a class="btn btn-outline" id="shareTelegramBtn" target="_blank" rel="noopener" style="text-decoration:none;">Telegram</a>
+        <button class="btn btn-outline" id="shareNativeBtn" type="button" style="display:none;">Поделиться</button>
+      </div>
+      <p class="cab-muted-copy" style="margin:12px 0 0;">Приглашено друзей: <b id="referralCount">0</b></p>
     </div>
-    <p class="text-muted" style="font-size:12.5px;margin-top:10px;">Приглашено друзей: <b id="referralCount">0</b></p>
+  </div>
+
+  <div class="cab-grid-2">
+    <div class="card card-section">
+      <h3>
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+        </span>
+        Подарочный сертификат
+      </h3>
+      <p class="cab-muted-copy">Подарочный сертификат можно оформить у администратора. Введите код ниже, чтобы зачислить номинал на баланс.</p>
+      <div style="font-size:13.5px;margin-bottom:14px;">Баланс сертификатов: <b id="certBalance">0 ₽</b></div>
+      <div class="cert-redeem-grid">
+        <div class="field" style="margin-bottom:0;"><label for="certRedeemCode">Код сертификата</label><input type="text" id="certRedeemCode" placeholder="GIFT-XXXXXXXX"></div>
+        <button class="btn btn-outline" id="certRedeemBtn">Погасить</button>
+      </div>
+      <div class="auth-status" id="certStatus"></div>
+    </div>
+
+    <div class="card card-section">
+      <h3>
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M12 8V4.5"/></svg>
+        </span>
+        День рождения
+      </h3>
+      <p class="cab-muted-copy">Укажите дату — подготовим подарок к вашему дню рождения.</p>
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+        <div class="field" style="margin-bottom:0;flex:1;min-width:160px;"><label for="birthdayInput">Дата рождения</label><input type="date" id="birthdayInput"></div>
+        <button class="btn btn-dark" id="birthdaySaveBtn">Сохранить</button>
+      </div>
+      <div class="auth-status" id="birthdayStatus"></div>
+    </div>
   </div>
 
   <div class="card card-section">
-    <h3><span class="section-icon">🎂</span>День рождения</h3>
-    <p class="text-muted" style="font-size:13px;margin-bottom:14px;">Укажите дату — сделаем подарок в этот день.</p>
-    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
-      <div class="field" style="margin-bottom:0;"><label for="birthdayInput">Дата рождения</label><input type="date" id="birthdayInput"></div>
-      <button class="btn btn-dark" id="birthdaySaveBtn">Сохранить</button>
-    </div>
-    <div class="auth-status" id="birthdayStatus"></div>
-  </div>
-
-  <div class="card card-section">
-    <h3><span class="section-icon">🎁</span>Подарочный сертификат</h3>
-    <p class="text-muted" style="font-size:13px;margin-bottom:10px;">Подарочный сертификат можно приобрести на кассе у администратора. Введите код ниже, чтобы зачислить номинал на свой баланс.</p>
-    <div style="font-size:13.5px;margin-bottom:14px;">Баланс сертификатов: <b id="certBalance">0 ₽</b></div>
-    <div class="cert-redeem-grid">
-      <div class="field" style="margin-bottom:0;"><label for="certRedeemCode">Код сертификата (погасить)</label><input type="text" id="certRedeemCode" placeholder="GIFT-XXXXXXXX"></div>
-      <button class="btn btn-outline" id="certRedeemBtn">Погасить</button>
-    </div>
-    <div class="auth-status" id="certStatus"></div>
-  </div>
-
-  <div class="card card-section">
-    <h3><span class="section-icon">🔒</span>Вход по логину и паролю</h3>
-    <p class="text-muted" style="font-size:13px;margin-bottom:14px;">Задайте логин и пароль один раз — и в следующий раз можно будет не ждать смс.</p>
+    <h3>
+      <span class="section-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      Вход по логину и паролю
+    </h3>
+    <p class="cab-muted-copy">Задайте логин и пароль один раз — в следующий раз можно входить без ожидания SMS.</p>
     <div class="set-pass-row">
       <div class="field" style="margin-bottom:0;"><label for="setUsername">Логин</label><input type="text" id="setUsername" placeholder="username"></div>
       <div class="field" style="margin-bottom:0;"><label for="setPassword">Пароль</label><input type="password" id="setPassword" placeholder="••••••••"></div>
@@ -256,11 +274,21 @@
   </div>
 </div>
 
-<script src="static/js/api.js"></script>
-<script src="static/js/experience-v31.js" defer></script>
-<script src="static/js/jdm-atelier-v32.js" defer></script>
+<script src="static/js/api.js?v=41"></script>
+<script src="static/js/experience-v31.js?v=41" defer></script>
 <script>
-  const pineappleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c1 1.5 1 3 .5 4.5M9 4c.5 1.5 1 2.5 2 3.5M15 4c-.5 1.5-1 2.5-2 3.5"/><path d="M7 10c0-1.8 2.2-3.2 5-3.2s5 1.4 5 3.2c0 5-2.2 9-5 9s-5-4-5-9Z"/><path d="M8.5 12.5c1-.6 2-.9 3.5-.9s2.5.3 3.5.9M8 15.3c1.1-.5 2.4-.8 4-.8s2.9.3 4 .8"/></svg>';
+  const pineappleIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2V2.4M12 8.2L8.4 3.6M12 8.2L15.6 3.6M10.4 8.6L6 6.1M13.6 8.6L18 6.1"/><rect x="6.5" y="8.4" width="11" height="13.1" rx="5.5"/><path d="M8.1 11.4l7.4 7.4M10.7 8.9l6.3 6.3M15.9 11.4l-7.4 7.4M13.3 8.9L7 15.2"/></svg>';
+  const carSvgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l1.8-5.2A2 2 0 0 1 8.7 6.5h6.6a2 2 0 0 1 1.9 1.3L19 13M3 13h18v4H3z"/></svg>';
+
+  const achIcons = {
+    first: pineappleIcon,
+    second: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/></svg>',
+    five: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 8.9l6.1-.9Z"/></svg>',
+    twelve: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3Z"/><path d="M5 20h14"/></svg>',
+    garage: carSvgIcon,
+    friend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>',
+    bday: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 13h18M8 5a2 2 0 1 1 4 0c0 1.5-2 3-2 3M16 5a2 2 0 1 0-4 0"/></svg>',
+  };
 
   function renderPunchCard(containerId, punchCount) {
     const el = document.getElementById(containerId);
@@ -334,8 +362,13 @@
     const sendInitialText = loginSendCodeBtn.textContent;
     loginSendCodeBtn.textContent = 'Отправляем…';
     try {
-      await api('/auth/otp/request', { method: 'POST', body: JSON.stringify({ phone, consent: true, policy_version: '2026-07-31' }) });
-      setAuthStatus('Код отправлен по смс', 'ok');
+      const resp = await api('/auth/otp/request', { method: 'POST', body: JSON.stringify({ phone, consent: true, policy_version: '2026-07-31' }) });
+      if (resp && resp.dev_code) {
+        document.getElementById('loginCodeInput').value = resp.dev_code;
+        setAuthStatus('Тестовый режим — код: ' + resp.dev_code, 'ok');
+      } else {
+        setAuthStatus('Код отправлен по смс', 'ok');
+      }
       document.getElementById('phoneStep1').style.display = 'none';
       document.getElementById('phoneStep2').style.display = 'block';
     } catch (e) { setAuthStatus(e.message || 'Не удалось отправить код', 'err'); }
@@ -364,6 +397,18 @@
       setAuthToken(data.access_token, data.role);
       showCabinet();
     } catch (e) { setAuthStatus('Неверный логин или пароль', 'err'); }
+  });
+
+  document.getElementById('loginPhoneInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); loginSendCodeBtn.click(); }
+  });
+  document.getElementById('loginCodeInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); loginVerifyBtn.click(); }
+  });
+  ['pwUsernameInput', 'pwPasswordInput'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('pwLoginBtn').click(); }
+    });
   });
 
   function pluralWash(n) {
@@ -407,7 +452,13 @@
       document.getElementById('cabAvatar').textContent = (me.full_name || me.phone || '??').slice(0,2).toUpperCase();
       document.getElementById('cabName').textContent = me.full_name || 'Клиент';
       document.getElementById('cabPhone').textContent = me.phone || '—';
-      document.getElementById('cabTenureBadge').textContent = me.tenure_label || '';
+      const tenureEl = document.getElementById('cabTenureBadge');
+      if (me.tenure_label) {
+        tenureEl.textContent = me.tenure_label;
+        tenureEl.style.display = '';
+      } else {
+        tenureEl.style.display = 'none';
+      }
       if (me.birthday) document.getElementById('birthdayInput').value = me.birthday;
       animateCount(document.getElementById('statPunch'), me.punch_count);
       animateCount(document.getElementById('statTotal'), me.total_full_washes);
@@ -421,7 +472,7 @@
       document.getElementById('cabXpLabel').textContent = `${me.punch_count} / ${xpTarget}`;
 
       const [bookings, cars, ref] = await Promise.all([
-        api('/bookings/me'),
+        api('/bookings/me').catch(() => []),
         api('/cars').catch(() => []),
         api('/referral').catch(() => ({ referred_count: 0 })),
       ]);
@@ -432,19 +483,19 @@
       const primaryCar = cars[0]
         ? `${cars[0].brand}${cars[0].plate ? ' · ' + cars[0].plate : ''}`
         : (me.phone || 'Пермь · 159');
-      document.getElementById('cabCardHolder').textContent = me.full_name || 'Клубный участник';
+      document.getElementById('cabCardHolder').textContent = me.full_name || 'Клиент';
       document.getElementById('cabCardCar').textContent = primaryCar;
       const completed = bookings.find(b => b.status === 'done') || bookings[0];
-      let freshText = 'Готовы к первому блеску';
+      let freshText = 'Ждём на первую мойку';
       if (completed && completed.scheduled_at) {
         const diffDays = Math.floor((Date.now() - new Date(completed.scheduled_at).getTime()) / 86400000);
-        if (diffDays <= 0) freshText = 'Свежий блеск · сегодня';
+        if (diffDays <= 0) freshText = 'Мылись сегодня';
         else if (diffDays < 7) freshText = `Мылись ${diffDays} дн. назад`;
         else freshText = `Прошло ${diffDays} дн. — пора освежить`;
       }
       document.getElementById('cabFreshnessBadge').textContent = freshText;
       window.__cabCardState = {
-        name: me.full_name || 'Клубный участник',
+        name: me.full_name || 'Клиент',
         car: primaryCar,
         punchCount: me.punch_count || 0,
         referralCode: ref?.referral_code || (ref?.referral_link ? ref.referral_link.split('ref=')[1] : '') || '',
@@ -477,7 +528,6 @@
         });
       }
     } catch (e) {
-      // токен истёк или недействителен
       clearAuth();
       document.getElementById('cabinetScreen').style.display = 'none';
       document.getElementById('authScreen').style.display = 'block';
@@ -487,13 +537,13 @@
 
   function renderAchievements(me, bookings, carsCount = 0, referredCount = 0) {
     const list = [
-      { icon: '🍍', label: 'Первая мойка', unlocked: me.total_full_washes >= 1 },
-      { icon: '✨', label: 'Второй визит', unlocked: me.total_full_washes >= 2 },
-      { icon: '🔥', label: '5 полных моек', unlocked: me.total_full_washes >= 5 },
-      { icon: '👑', label: '12+ моек подряд', unlocked: me.total_full_washes >= 12 },
-      { icon: '🚗', label: 'Мой гараж', unlocked: carsCount >= 1 },
-      { icon: '🤝', label: 'Пригласил друга', unlocked: referredCount > 0 },
-      { icon: '🎂', label: 'Указан день рождения', unlocked: !!me.birthday },
+      { icon: achIcons.first, label: 'Первая мойка', unlocked: me.total_full_washes >= 1 },
+      { icon: achIcons.second, label: 'Второй визит', unlocked: me.total_full_washes >= 2 },
+      { icon: achIcons.five, label: '5 полных моек', unlocked: me.total_full_washes >= 5 },
+      { icon: achIcons.twelve, label: '12+ моек подряд', unlocked: me.total_full_washes >= 12 },
+      { icon: achIcons.garage, label: 'Мой гараж', unlocked: carsCount >= 1 },
+      { icon: achIcons.friend, label: 'Пригласил друга', unlocked: referredCount > 0 },
+      { icon: achIcons.bday, label: 'День рождения', unlocked: !!me.birthday },
     ];
     renderAchList(list);
   }
@@ -504,10 +554,6 @@
         <div class="ach-label">${a.label}</div>
       </div>`).join('');
   }
-
-  initCustomCursor();
-  initSoapTrail();
-  initMagneticButtons();
 
   if (getAuthToken()) { showCabinet(); }
 
@@ -527,7 +573,7 @@
         });
       });
     } else {
-      el.innerHTML = '<div class="empty-state" style="padding:12px 4px;"><span class="empty-icon">🚗</span><p>Машины ещё не добавлены — впишите первую ниже.</p></div>';
+      el.innerHTML = `<div class="empty-state"><span class="empty-icon" aria-hidden="true">${carSvgIcon}</span><p>Машины ещё не добавлены — впишите первую ниже.</p></div>`;
     }
   }
   async function loadCars() {
@@ -574,10 +620,13 @@
     }
   }
   document.getElementById('copyReferralBtn').addEventListener('click', () => {
+    const btn = document.getElementById('copyReferralBtn');
     const input = document.getElementById('referralLink');
     input.select();
     navigator.clipboard?.writeText(input.value);
     tactileFeedback(10);
+    btn.textContent = 'Скопировано ✓';
+    setTimeout(() => { btn.textContent = 'Скопировать'; }, 1800);
   });
 
   // ---- День рождения ----
@@ -605,8 +654,8 @@
       }).catch(() => {});
     } catch (e) { el.textContent = e.message || 'Не удалось погасить сертификат'; el.className = 'auth-status err'; }
   });
- </script>
-<div style="max-width:920px;margin:0 auto;padding:0 28px 34px;color:var(--ink-soft);font-size:12px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;" class="legal-links">
+</script>
+<div class="cab-legal legal-links">
   <a href="privacy.html">Политика конфиденциальности</a>
   <a href="consent.html">Согласие на обработку данных</a>
 </div>
